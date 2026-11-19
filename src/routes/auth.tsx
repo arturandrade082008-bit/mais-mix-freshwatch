@@ -88,13 +88,13 @@ function Login({ onOk }: { onOk: () => void }) {
   async function entrar(e: React.FormEvent) {
     e.preventDefault();
     const u = usuario.trim().toLowerCase();
-    if (!u || !senha) return toast.error("Informe usuário e senha.");
+    if (!u || !senha) { toast.error("Informe usuário e senha."); return; }
     setCarregando(true);
     const { error } = await supabase.auth.signInWithPassword({ email: emailDoUsuario(u), password: senha });
     setCarregando(false);
     if (error) {
       const banido = /banned/i.test(error.message);
-      return toast.error(banido ? "Este usuário está desativado. Procure o administrador." : "Usuário ou senha incorretos.");
+      { toast.error(banido ? "Este usuário está desativado. Procure o administrador." : "Usuário ou senha incorretos."); return; }
     }
     onOk();
   }
@@ -129,10 +129,10 @@ function PrimeiroAcesso({ onOk }: { onOk: () => void }) {
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     const usuario = f.usuario.trim().toLowerCase();
-    if (f.nome_completo.trim().length < 3) return toast.error("Informe o nome completo.");
-    if (!USUARIO_REGEX.test(usuario)) return toast.error("Usuário: 3 a 30 letras minúsculas, números, ponto ou hífen.");
-    if (f.senha.length < 6) return toast.error("A senha deve ter pelo menos 6 caracteres.");
-    if (f.senha !== f.confirmar) return toast.error("As senhas não conferem.");
+    if (f.nome_completo.trim().length < 3) { toast.error("Informe o nome completo."); return; }
+    if (!USUARIO_REGEX.test(usuario)) { toast.error("Usuário: 3 a 30 letras minúsculas, números, ponto ou hífen."); return; }
+    if (f.senha.length < 6) { toast.error("A senha deve ter pelo menos 6 caracteres."); return; }
+    if (f.senha !== f.confirmar) { toast.error("As senhas não conferem."); return; }
     setCarregando(true);
     try {
       await criar({ data: { nome_completo: f.nome_completo, usuario, senha: f.senha, setor_id: null, cargo: f.cargo || null } });

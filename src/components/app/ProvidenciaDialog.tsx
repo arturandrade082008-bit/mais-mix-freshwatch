@@ -33,10 +33,10 @@ export function ProvidenciaDialog({ lote, onOpenChange }: { lote: VLote | null; 
   async function salvar() {
     if (!lote) return;
     const q = Number(qtd.replace(",", "."));
-    if (Number.isNaN(q) || q < 0) return toast.error("Quantidade inválida.");
-    if (q > Number(lote.quantidade)) return toast.error("A quantidade retirada é maior que a disponível no lote.");
-    if (!data || data > hojeSP()) return toast.error("A data não pode estar no futuro.");
-    if (q === 0 && !obs.trim()) return toast.error("Sem retirada de quantidade, descreva a providência nas observações.");
+    if (Number.isNaN(q) || q < 0) { toast.error("Quantidade inválida."); return; }
+    if (q > Number(lote.quantidade)) { toast.error("A quantidade retirada é maior que a disponível no lote."); return; }
+    if (!data || data > hojeSP()) { toast.error("A data não pode estar no futuro."); return; }
+    if (q === 0 && !obs.trim()) { toast.error("Sem retirada de quantidade, descreva a providência nas observações."); return; }
     setSalvando(true);
     try {
       const { error } = await supabase.from("providencias").insert({

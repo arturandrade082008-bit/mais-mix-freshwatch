@@ -16,6 +16,8 @@ import { Route as AuthenticatedCadastrarRouteImport } from './routes/_authentica
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedProximosRouteImport } from './routes/_authenticated/proximos'
 import { Route as AuthenticatedVencidosRouteImport } from './routes/_authenticated/vencidos'
+import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
+import { Route as AuthenticatedProdutosIdRouteImport } from './routes/_authenticated/produtos.$id'
 import { Route as ApiPublicCronVerificarValidadesRouteImport } from './routes/api/public/cron/verificar-validades'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
@@ -53,6 +55,17 @@ const AuthenticatedVencidosRoute = AuthenticatedVencidosRouteImport.update({
   path: '/vencidos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProdutosIndexRoute =
+  AuthenticatedProdutosIndexRouteImport.update({
+    id: '/produtos/',
+    path: '/produtos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProdutosIdRoute = AuthenticatedProdutosIdRouteImport.update({
+  id: '/produtos/$id',
+  path: '/produtos/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiPublicCronVerificarValidadesRoute =
   ApiPublicCronVerificarValidadesRouteImport.update({
     id: '/api/public/cron/verificar-validades',
@@ -73,6 +86,8 @@ export interface FileRoutesByFullPath {
   '/painel': typeof AuthenticatedPainelRoute
   '/proximos': typeof AuthenticatedProximosRoute
   '/vencidos': typeof AuthenticatedVencidosRoute
+  '/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -83,6 +98,8 @@ export interface FileRoutesByTo {
   '/painel': typeof AuthenticatedPainelRoute
   '/proximos': typeof AuthenticatedProximosRoute
   '/vencidos': typeof AuthenticatedVencidosRoute
+  '/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/produtos': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -95,6 +112,8 @@ export interface FileRoutesById {
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/proximos': typeof AuthenticatedProximosRoute
   '/_authenticated/vencidos': typeof AuthenticatedVencidosRoute
+  '/_authenticated/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -107,6 +126,8 @@ export interface FileRouteTypes {
     | '/painel'
     | '/proximos'
     | '/vencidos'
+    | '/produtos/$id'
+    | '/produtos/'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -117,6 +138,8 @@ export interface FileRouteTypes {
     | '/painel'
     | '/proximos'
     | '/vencidos'
+    | '/produtos/$id'
+    | '/produtos'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/webhook'
   id:
@@ -128,6 +151,8 @@ export interface FileRouteTypes {
     | '/_authenticated/painel'
     | '/_authenticated/proximos'
     | '/_authenticated/vencidos'
+    | '/_authenticated/produtos/$id'
+    | '/_authenticated/produtos/'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
@@ -191,6 +216,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVencidosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/produtos/': {
+      id: '/_authenticated/produtos/'
+      path: '/produtos'
+      fullPath: '/produtos/'
+      preLoaderRoute: typeof AuthenticatedProdutosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/produtos/$id': {
+      id: '/_authenticated/produtos/$id'
+      path: '/produtos/$id'
+      fullPath: '/produtos/$id'
+      preLoaderRoute: typeof AuthenticatedProdutosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/cron/verificar-validades': {
       id: '/api/public/cron/verificar-validades'
       path: '/api/public/cron/verificar-validades'
@@ -213,6 +252,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedProximosRoute: typeof AuthenticatedProximosRoute
   AuthenticatedVencidosRoute: typeof AuthenticatedVencidosRoute
+  AuthenticatedProdutosIdRoute: typeof AuthenticatedProdutosIdRoute
+  AuthenticatedProdutosIndexRoute: typeof AuthenticatedProdutosIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -220,6 +261,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedProximosRoute: AuthenticatedProximosRoute,
   AuthenticatedVencidosRoute: AuthenticatedVencidosRoute,
+  AuthenticatedProdutosIdRoute: AuthenticatedProdutosIdRoute,
+  AuthenticatedProdutosIndexRoute: AuthenticatedProdutosIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

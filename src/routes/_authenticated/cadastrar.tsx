@@ -15,7 +15,7 @@ import { CamposLote, loteParaBanco, loteVazio, validarLote, type LoteForm } from
 
 export const Route = createFileRoute("/_authenticated/cadastrar")({
   head: () => ({ meta: [{ title: "Cadastrar produto – Mais Mix" }, { name: "description", content: "Cadastro de produtos e lotes." }] }),
-  validateSearch: (s: Record<string, unknown>): { ean?: string } => (typeof s.ean === "string" ? { ean: s.ean } : {}),
+  validateSearch: (s: Record<string, unknown>): { ean?: string } => (typeof s["ean"] === "string" ? { ean: s["ean"] as string } : {}),
   component: Cadastrar,
 });
 
@@ -60,7 +60,7 @@ function Cadastrar() {
   async function salvar() {
     if (!novo) return;
     const e1 = validarProduto(novo) ?? validarLote(lote, true);
-    if (e1) return toast.error(e1);
+    if (e1) { toast.error(e1); return; }
     setSalvando(true);
     try {
       const { data: p, error } = await supabase.from("produtos").insert(produtoParaBanco(novo)).select("id").single();

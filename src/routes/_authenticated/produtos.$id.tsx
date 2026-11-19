@@ -19,9 +19,9 @@ import { LoteDialog } from "@/components/app/LoteDialog";
 import { ProvidenciaDialog } from "@/components/app/ProvidenciaDialog";
 import { ProdutoCampos, produtoParaBanco, validarProduto, type ProdutoFormDados } from "@/components/app/ProdutoForm";
 
-export const Route = createFileRoute("/_authenticated/produtos/")({
+export const Route = createFileRoute("/_authenticated/produtos/$id")({
   head: () => ({ meta: [{ title: "Ficha do produto – Mais Mix" }, { name: "description", content: "Lotes e histórico do produto." }] }),
-  validateSearch: (s: Record<string, unknown>): { novoLote?: boolean } => (s.novoLote === true || s.novoLote === "true" ? { novoLote: true } : {}),
+  validateSearch: (s: Record<string, unknown>): { novoLote?: boolean } => (s["novoLote"] === true || s["novoLote"] === "true" ? { novoLote: true } : {}),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(produtoQuery(params.id)),
   component: Ficha,
 });
@@ -72,12 +72,12 @@ function Ficha() {
   async function salvarProduto() {
     if (!editando) return;
     const e = validarProduto(editando);
-    if (e) return toast.error(e);
+    if (e) { toast.error(e); return; }
     setSalvando(true);
     const { data: r, error } = await supabase.from("produtos").update(produtoParaBanco(editando)).eq("id", id).select("id");
     setSalvando(false);
-    if (error) return toast.error(error.code === "23505" ? "Já existe outro produto com este código de barras." : error.message);
-    if (!r?.length) return toast.error("Você não tem permissão para editar este produto.");
+    if (error) { toast.error(error.code === "23505" ? "Já existe outro produto com este código de barras." : error.message); return; }
+    if (!r?.length) { toast.error("Você não tem permissão para editar este produto."); return; }
     toast.success("Produto atualizado.");
     setEditando(null);
     qc.invalidateQueries();
@@ -94,7 +94,7 @@ function Ficha() {
 
   async function confirmarExcluirProduto() {
     const { error, data: r } = await supabase.from("produtos").delete().eq("id", id).select("id");
-    if (error || !r?.length) return toast.error(error ? erroMsg(error) : "Somente administradores podem excluir produtos.");
+    if (error || !r?.length) { toast.error(error ? erroMsg(error) : "Somente administradores podem excluir produtos."); return; }
     toast.success("Produto excluído.");
     qc.invalidateQueries();
     navigate({ to: "/produtos" });

@@ -105,7 +105,7 @@ export function LoteDialog({
 
   async function salvar() {
     const erro = validarLote(f, !lote);
-    if (erro) return toast.error(erro);
+    if (erro) { toast.error(erro); return; }
     setSalvando(true);
     try {
       const dados = loteParaBanco(f);
