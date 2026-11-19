@@ -15,6 +15,13 @@
       "when": 1795046349083,
       "tag": "0001_envios_parametros",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795050690333,
+      "tag": "0002_restrict_selected_reads_to_active_staff",
+      "breakpoints": true
     }
   ]
 }

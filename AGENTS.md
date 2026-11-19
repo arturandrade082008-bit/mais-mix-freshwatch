@@ -32,4 +32,5 @@ use the editor.
 - Put client-imported server function wrappers in src/lib/*.functions.ts, not src/server; the latter is blocked from the client graph.
 - Keep privileged helpers in server-only execution boundaries and load generated admin clients only there, to prevent client bundling of secrets.
 - Use shared typed management queries and record tables for activity, loss, alert and report views, so filters and exports reflect the same persisted rows.
+- Gate shared operational SELECT policies with is_active_staff(), using the authenticated identity and protected roles plus active profile, to preserve team visibility without admitting unapproved accounts.
 <!-- AGENT-MEMORY:END -->

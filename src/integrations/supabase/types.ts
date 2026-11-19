@@ -800,6 +800,7 @@ export type Database = {
         Returns: boolean
       }
       hoje_sp: { Args: never; Returns: string }
+      is_active_staff: { Args: never; Returns: boolean }
       is_gestor: { Args: { _user_id: string }; Returns: boolean }
       pode_editar_lote: { Args: { _created_by: string }; Returns: boolean }
     }
