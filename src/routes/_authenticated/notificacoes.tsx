@@ -1,23 +1,157 @@
-import {createFileRoute} from '@tanstack/react-router';
-import {useQuery,useSuspenseQuery,useQueryClient} from '@tanstack/react-query';
-import {useServerFn} from '@tanstack/react-start';
-import {useState} from 'react';
-import {RefreshCw} from 'lucide-react';
-import {toast} from 'sonner';
-import {registrosQuery,enviosQuery} from '@/lib/gestao';
-import {meQuery,erroMsg} from '@/lib/dados';
-import {reenviarEnvio} from '@/lib/whatsapp.functions';
-import {paginaHead} from '@/lib/seo';
-import {formatarDataHora} from '@/lib/validade';
-import {formatarTelefone} from '@/lib/whatsapp-mensagem';
-import {STATUS_ENVIO_LABEL} from '@/lib/constants';
-import {PageHeader,Vazio} from '@/components/app/ui';
-import {RegistrosTabela} from '@/components/app/RegistrosTabela';
-import {Button} from '@/components/ui/button';
-import {Input} from '@/components/ui/input';
-import {Tabs,TabsContent,TabsList,TabsTrigger} from '@/components/ui/tabs';
-import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from '@/components/ui/table';
-import {Dialog,DialogContent,DialogHeader,DialogTitle} from '@/components/ui/dialog';
-export const Route=createFileRoute('/_authenticated/notificacoes')({head:()=>paginaHead('Notificações','Alertas de validade e histórico real de envio e entrega.'),loader:({context})=>context.queryClient.ensureQueryData(registrosQuery('alertas')),component:Pagina});
-function Pagina(){const {data:alertas}=useSuspenseQuery(registrosQuery('alertas'));const {data:me}=useQuery(meQuery);const {data:envios=[],error}=useQuery({...enviosQuery,enabled:!!me?.isGestor});const qc=useQueryClient();const reenviar=useServerFn(reenviarEnvio);const [busca,setBusca]=useState(''),[ocupado,setOcupado]=useState(false),[reenvio,setReenvio]=useState('');async function confirmar(){setOcupado(true);try{await reenviar({data:{id:reenvio}});toast.success('Reenvio solicitado.');setReenvio('');await qc.invalidateQueries({queryKey:['whatsapp-envios']});}catch(e){toast.error(erroMsg(e));}finally{setOcupado(false);}}
- return <><PageHeader titulo="Notificações"/><Tabs defaultValue="alertas"><TabsList className="mb-4"><TabsTrigger value="alertas">Alertas de validade</TabsTrigger>{me?.isGestor&&<TabsTrigger value="envios">Envios WhatsApp</TabsTrigger>}</TabsList><TabsContent value="alertas"><RegistrosTabela registros={alertas} titulo="Alertas de validade"/></TabsContent>{me?.isGestor&&<TabsContent value="envios"><Input aria-label="Pesquisar envios" className="max-w-md mb-4" placeholder="Produto, responsável, número ou status" value={busca} onChange={e=>setBusca(e.target.value)}/>{error?<Vazio texto="Não foi possível carregar os envios."/>:!envios.length?<Vazio texto="Nenhum envio registrado. Os envios aparecem após a ativação do WhatsApp."/>:<div className="overflow-x-auto border rounded-lg bg-card"><Table><TableHeader><TableRow>{['Data / hora','Produto','Destinatário','Status','Entrega / leitura','Erro',''].map((c,i)=><TableHead key={i}>{c}</TableHead>)}</TableRow></TableHeader><TableBody>{envios.filter(r=>`${r.produto_nome} ${r.responsavel_nome} ${r.telefone} ${STATUS_ENVIO_LABEL[r.status]}`.toLowerCase().includes(busca.toLowerCase())).map(r=><TableRow key={r.id}><TableCell className="whitespace-nowrap">{formatarDataHora(r.enviado_em??r.created_at)}</TableCell><TableCell>{r.produto_nome??'Teste'}</TableCell><TableCell>{r.responsavel_nome}<p className="text-xs text-muted-foreground">{formatarTelefone(r.telefone)}</p></TableCell><TableCell>{STATUS_ENVIO_LABEL[r.status]??r.status}</TableCell><TableCell><p>Entrega: {formatarDataHora(r.delivered_at)}</p><p>Leitura: {formatarDataHora(r.read_at)}</p></TableCell><TableCell className="text-destructive min-w-44 max-w-80 whitespace-normal">{r.erro??'—'}</TableCell><TableCell>{me.isAdmin&&['failed','incerto'].includes(r.status)&&<Button variant="outline" size="sm" onClick={()=>setReenvio(r.id)}><RefreshCw/> Reenviar</Button>}</TableCell></TableRow>)}</TableBody></Table></div>}</TabsContent>}</Tabs><Dialog open={!!reenvio} onOpenChange={()=>setReenvio('')}><DialogContent><DialogHeader><DialogTitle>Reenviar mensagem?</DialogTitle></DialogHeader><p>Confira se a mensagem já chegou. Um envio sem confirmação pode ter sido entregue e o reenvio pode duplicá-lo.</p><Button disabled={ocupado} onClick={confirmar}>Confirmar reenvio</Button></DialogContent></Dialog></>;}
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { registrosQuery, enviosQuery } from "@/lib/gestao";
+import { meQuery, erroMsg } from "@/lib/dados";
+import { reenviarEnvio } from "@/lib/whatsapp.functions";
+import { paginaHead } from "@/lib/seo";
+import { formatarDataHora } from "@/lib/validade";
+import { formatarTelefone } from "@/lib/whatsapp-mensagem";
+import { STATUS_ENVIO_LABEL } from "@/lib/constants";
+import { PageHeader, Vazio } from "@/components/app/ui";
+import { RegistrosTabela } from "@/components/app/RegistrosTabela";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+export const Route = createFileRoute("/_authenticated/notificacoes")({
+  head: () =>
+    paginaHead("Notificações", "Alertas de validade e histórico real de envio e entrega."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(registrosQuery("alertas")),
+  component: Pagina,
+});
+function Pagina() {
+  const { data: alertas } = useSuspenseQuery(registrosQuery("alertas"));
+  const { data: me } = useQuery(meQuery);
+  const { data: envios = [], error } = useQuery({ ...enviosQuery, enabled: !!me?.isGestor });
+  const qc = useQueryClient();
+  const reenviar = useServerFn(reenviarEnvio);
+  const [busca, setBusca] = useState(""),
+    [ocupado, setOcupado] = useState(false),
+    [reenvio, setReenvio] = useState("");
+  async function confirmar() {
+    setOcupado(true);
+    try {
+      await reenviar({ data: { id: reenvio } });
+      toast.success("Reenvio solicitado.");
+      setReenvio("");
+      await qc.invalidateQueries({ queryKey: ["whatsapp-envios"] });
+    } catch (e) {
+      toast.error(erroMsg(e));
+    } finally {
+      setOcupado(false);
+    }
+  }
+  return (
+    <>
+      <PageHeader titulo="Notificações" />
+      <Tabs defaultValue="alertas">
+        <TabsList className="mb-4">
+          <TabsTrigger value="alertas">Alertas de validade</TabsTrigger>
+          {me?.isGestor && <TabsTrigger value="envios">Envios WhatsApp</TabsTrigger>}
+        </TabsList>
+        <TabsContent value="alertas">
+          <RegistrosTabela registros={alertas} titulo="Alertas de validade" />
+        </TabsContent>
+        {me?.isGestor && (
+          <TabsContent value="envios">
+            <Input
+              aria-label="Pesquisar envios"
+              className="max-w-md mb-4"
+              placeholder="Produto, responsável, número ou status"
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+            />
+            {error ? (
+              <Vazio texto="Não foi possível carregar os envios." />
+            ) : !envios.length ? (
+              <Vazio texto="Nenhum envio registrado. Os envios aparecem após a ativação do WhatsApp." />
+            ) : (
+              <div className="overflow-x-auto border rounded-lg bg-card">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      {[
+                        "Data / hora",
+                        "Produto",
+                        "Destinatário",
+                        "Status",
+                        "Entrega / leitura",
+                        "Erro",
+                        "",
+                      ].map((c, i) => (
+                        <TableHead key={i}>{c}</TableHead>
+                      ))}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {envios
+                      .filter((r) =>
+                        `${r.produto_nome} ${r.responsavel_nome} ${r.telefone} ${STATUS_ENVIO_LABEL[r.status]}`
+                          .toLowerCase()
+                          .includes(busca.toLowerCase()),
+                      )
+                      .map((r) => (
+                        <TableRow key={r.id}>
+                          <TableCell className="whitespace-nowrap">
+                            {formatarDataHora(r.enviado_em ?? r.created_at)}
+                          </TableCell>
+                          <TableCell>{r.produto_nome ?? "Teste"}</TableCell>
+                          <TableCell>
+                            {r.responsavel_nome}
+                            <p className="text-xs text-muted-foreground">
+                              {formatarTelefone(r.telefone)}
+                            </p>
+                          </TableCell>
+                          <TableCell>{STATUS_ENVIO_LABEL[r.status] ?? r.status}</TableCell>
+                          <TableCell>
+                            <p>Entrega: {formatarDataHora(r.delivered_at)}</p>
+                            <p>Leitura: {formatarDataHora(r.read_at)}</p>
+                          </TableCell>
+                          <TableCell className="text-destructive min-w-44 max-w-80 whitespace-normal">
+                            {r.erro ?? "—"}
+                          </TableCell>
+                          <TableCell>
+                            {me.isAdmin && ["failed", "incerto"].includes(r.status) && (
+                              <Button variant="outline" size="sm" onClick={() => setReenvio(r.id)}>
+                                <RefreshCw /> Reenviar
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </TabsContent>
+        )}
+      </Tabs>
+      <Dialog open={!!reenvio} onOpenChange={() => setReenvio("")}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reenviar mensagem?</DialogTitle>
+          </DialogHeader>
+          <p>
+            Confira se a mensagem já chegou. Um envio sem confirmação pode ter sido entregue e o
+            reenvio pode duplicá-lo.
+          </p>
+          <Button disabled={ocupado} onClick={confirmar}>
+            Confirmar reenvio
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
