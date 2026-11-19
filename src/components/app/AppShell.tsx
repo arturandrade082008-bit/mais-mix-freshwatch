@@ -23,6 +23,13 @@ const ITENS: Item[] = [
   { to: "/produtos", label: "Produtos cadastrados", icon: Package },
   { to: "/proximos", label: "Próximos do vencimento", icon: CalendarClock },
   { to: "/vencidos", label: "Produtos vencidos", icon: AlertTriangle },
+  { to: "/perdas", label: "Controle de perdas", icon: Trash2 },
+  { to: "/historico", label: "Histórico de atividades", icon: History, gestor: true },
+  { to: "/notificacoes", label: "Notificações", icon: Bell },
+  { to: "/relatorios", label: "Relatórios", icon: BarChart3, gestor: true },
+  { to: "/funcionarios", label: "Funcionários", icon: Users, gestor: true },
+  { to: "/responsaveis", label: "Responsáveis WhatsApp", icon: MessageCircle, admin: true },
+  { to: "/configuracoes", label: "Configurações", icon: Settings, admin: true },
 ];
 
 function Menu() {

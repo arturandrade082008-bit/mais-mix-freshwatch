@@ -1,3 +1,4 @@
+import { paginaHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -14,7 +15,7 @@ import { ProdutoCampos, produtoParaBanco, produtoVazio, validarProduto, type Pro
 import { CamposLote, loteParaBanco, loteVazio, validarLote, type LoteForm } from "@/components/app/LoteDialog";
 
 export const Route = createFileRoute("/_authenticated/cadastrar")({
-  head: () => ({ meta: [{ title: "Cadastrar produto – Mais Mix" }, { name: "description", content: "Cadastro de produtos e lotes." }] }),
+  head: () => paginaHead("Cadastrar produto", "Cadastro de produtos e lotes."),
   validateSearch: (s: Record<string, unknown>): { ean?: string } => (typeof s["ean"] === "string" ? { ean: s["ean"] as string } : {}),
   component: Cadastrar,
 });

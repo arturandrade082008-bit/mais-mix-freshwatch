@@ -1,3 +1,4 @@
+import { paginaHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -10,7 +11,7 @@ import { formatarData, formatarQtd } from "@/lib/validade";
 import { Kpi, PageHeader, Painel, StatusValidade, Vazio } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/painel")({
-  head: () => ({ meta: [{ title: "Painel – Mais Mix Controle de Validades" }, { name: "description", content: "Resumo geral das validades do supermercado." }] }),
+  head: () => paginaHead("Painel", "Resumo geral das validades do supermercado."),
   component: Painel_,
 });
 

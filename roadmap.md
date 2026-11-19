@@ -8,4 +8,5 @@
 - [ ] Histórico de atividades, relatórios (PDF/Excel/impressão)
 - [ ] Funcionários, responsáveis WhatsApp, configurações
 - [ ] Alertas diários + envio real pelo WhatsApp + recebimento de status
+- [x] Confirmado: responsáveis recebem no WhatsApp normal; mercado envia por conta Business
 - [ ] Usar o logo oficial enviado pelo usuário (limpar ícone sobreposto)

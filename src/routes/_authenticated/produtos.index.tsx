@@ -1,3 +1,4 @@
+import { paginaHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -16,7 +17,7 @@ import { PageHeader, StatusValidade, Vazio } from "@/components/app/ui";
 import { BarcodeScanner } from "@/components/app/BarcodeScanner";
 
 export const Route = createFileRoute("/_authenticated/produtos/")({
-  head: () => ({ meta: [{ title: "Produtos cadastrados – Mais Mix" }, { name: "description", content: "Lista de produtos cadastrados." }] }),
+  head: () => paginaHead("Produtos cadastrados", "Lista de produtos cadastrados."),
   loader: ({ context }) => context.queryClient.ensureQueryData(produtosQuery),
   component: Produtos,
 });

@@ -1,3 +1,4 @@
+import { paginaHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -20,7 +21,7 @@ import { ProvidenciaDialog } from "@/components/app/ProvidenciaDialog";
 import { ProdutoCampos, produtoParaBanco, validarProduto, type ProdutoFormDados } from "@/components/app/ProdutoForm";
 
 export const Route = createFileRoute("/_authenticated/produtos/$id")({
-  head: () => ({ meta: [{ title: "Ficha do produto – Mais Mix" }, { name: "description", content: "Lotes e histórico do produto." }] }),
+  head: () => paginaHead("Ficha do produto", "Lotes e histórico do produto."),
   validateSearch: (s: Record<string, unknown>): { novoLote?: boolean } => (s["novoLote"] === true || s["novoLote"] === "true" ? { novoLote: true } : {}),
   loader: ({ context, params }) => context.queryClient.ensureQueryData(produtoQuery(params.id)),
   component: Ficha,

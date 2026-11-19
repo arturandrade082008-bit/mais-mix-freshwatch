@@ -13,8 +13,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedCadastrarRouteImport } from './routes/_authenticated/cadastrar'
+import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
+import { Route as AuthenticatedFuncionariosRouteImport } from './routes/_authenticated/funcionarios'
+import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
+import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as AuthenticatedPerdasRouteImport } from './routes/_authenticated/perdas'
 import { Route as AuthenticatedProximosRouteImport } from './routes/_authenticated/proximos'
+import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
+import { Route as AuthenticatedResponsaveisRouteImport } from './routes/_authenticated/responsaveis'
 import { Route as AuthenticatedVencidosRouteImport } from './routes/_authenticated/vencidos'
 import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
 import { Route as AuthenticatedProdutosIdRouteImport } from './routes/_authenticated/produtos.$id'
@@ -40,9 +47,37 @@ const AuthenticatedCadastrarRoute = AuthenticatedCadastrarRouteImport.update({
   path: '/cadastrar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedConfiguracoesRoute =
+  AuthenticatedConfiguracoesRouteImport.update({
+    id: '/configuracoes',
+    path: '/configuracoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFuncionariosRoute =
+  AuthenticatedFuncionariosRouteImport.update({
+    id: '/funcionarios',
+    path: '/funcionarios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNotificacoesRoute =
+  AuthenticatedNotificacoesRouteImport.update({
+    id: '/notificacoes',
+    path: '/notificacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
   id: '/painel',
   path: '/painel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPerdasRoute = AuthenticatedPerdasRouteImport.update({
+  id: '/perdas',
+  path: '/perdas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProximosRoute = AuthenticatedProximosRouteImport.update({
@@ -50,6 +85,17 @@ const AuthenticatedProximosRoute = AuthenticatedProximosRouteImport.update({
   path: '/proximos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedResponsaveisRoute =
+  AuthenticatedResponsaveisRouteImport.update({
+    id: '/responsaveis',
+    path: '/responsaveis',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVencidosRoute = AuthenticatedVencidosRouteImport.update({
   id: '/vencidos',
   path: '/vencidos',
@@ -83,8 +129,15 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/funcionarios': typeof AuthenticatedFuncionariosRoute
+  '/historico': typeof AuthenticatedHistoricoRoute
+  '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/perdas': typeof AuthenticatedPerdasRoute
   '/proximos': typeof AuthenticatedProximosRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/responsaveis': typeof AuthenticatedResponsaveisRoute
   '/vencidos': typeof AuthenticatedVencidosRoute
   '/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/produtos/': typeof AuthenticatedProdutosIndexRoute
@@ -95,8 +148,15 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/funcionarios': typeof AuthenticatedFuncionariosRoute
+  '/historico': typeof AuthenticatedHistoricoRoute
+  '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
+  '/perdas': typeof AuthenticatedPerdasRoute
   '/proximos': typeof AuthenticatedProximosRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/responsaveis': typeof AuthenticatedResponsaveisRoute
   '/vencidos': typeof AuthenticatedVencidosRoute
   '/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/produtos': typeof AuthenticatedProdutosIndexRoute
@@ -109,8 +169,15 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/_authenticated/funcionarios': typeof AuthenticatedFuncionariosRoute
+  '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
+  '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/_authenticated/perdas': typeof AuthenticatedPerdasRoute
   '/_authenticated/proximos': typeof AuthenticatedProximosRoute
+  '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
+  '/_authenticated/responsaveis': typeof AuthenticatedResponsaveisRoute
   '/_authenticated/vencidos': typeof AuthenticatedVencidosRoute
   '/_authenticated/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
@@ -123,8 +190,15 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/cadastrar'
+    | '/configuracoes'
+    | '/funcionarios'
+    | '/historico'
+    | '/notificacoes'
     | '/painel'
+    | '/perdas'
     | '/proximos'
+    | '/relatorios'
+    | '/responsaveis'
     | '/vencidos'
     | '/produtos/$id'
     | '/produtos/'
@@ -135,8 +209,15 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/cadastrar'
+    | '/configuracoes'
+    | '/funcionarios'
+    | '/historico'
+    | '/notificacoes'
     | '/painel'
+    | '/perdas'
     | '/proximos'
+    | '/relatorios'
+    | '/responsaveis'
     | '/vencidos'
     | '/produtos/$id'
     | '/produtos'
@@ -148,8 +229,15 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/cadastrar'
+    | '/_authenticated/configuracoes'
+    | '/_authenticated/funcionarios'
+    | '/_authenticated/historico'
+    | '/_authenticated/notificacoes'
     | '/_authenticated/painel'
+    | '/_authenticated/perdas'
     | '/_authenticated/proximos'
+    | '/_authenticated/relatorios'
+    | '/_authenticated/responsaveis'
     | '/_authenticated/vencidos'
     | '/_authenticated/produtos/$id'
     | '/_authenticated/produtos/'
@@ -195,6 +283,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCadastrarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/configuracoes': {
+      id: '/_authenticated/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/funcionarios': {
+      id: '/_authenticated/funcionarios'
+      path: '/funcionarios'
+      fullPath: '/funcionarios'
+      preLoaderRoute: typeof AuthenticatedFuncionariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/historico': {
+      id: '/_authenticated/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/notificacoes': {
+      id: '/_authenticated/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/notificacoes'
+      preLoaderRoute: typeof AuthenticatedNotificacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/painel': {
       id: '/_authenticated/painel'
       path: '/painel'
@@ -202,11 +318,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPainelRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/perdas': {
+      id: '/_authenticated/perdas'
+      path: '/perdas'
+      fullPath: '/perdas'
+      preLoaderRoute: typeof AuthenticatedPerdasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/proximos': {
       id: '/_authenticated/proximos'
       path: '/proximos'
       fullPath: '/proximos'
       preLoaderRoute: typeof AuthenticatedProximosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios': {
+      id: '/_authenticated/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/responsaveis': {
+      id: '/_authenticated/responsaveis'
+      path: '/responsaveis'
+      fullPath: '/responsaveis'
+      preLoaderRoute: typeof AuthenticatedResponsaveisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/vencidos': {
@@ -249,8 +386,15 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCadastrarRoute: typeof AuthenticatedCadastrarRoute
+  AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedFuncionariosRoute: typeof AuthenticatedFuncionariosRoute
+  AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
+  AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
+  AuthenticatedPerdasRoute: typeof AuthenticatedPerdasRoute
   AuthenticatedProximosRoute: typeof AuthenticatedProximosRoute
+  AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
+  AuthenticatedResponsaveisRoute: typeof AuthenticatedResponsaveisRoute
   AuthenticatedVencidosRoute: typeof AuthenticatedVencidosRoute
   AuthenticatedProdutosIdRoute: typeof AuthenticatedProdutosIdRoute
   AuthenticatedProdutosIndexRoute: typeof AuthenticatedProdutosIndexRoute
@@ -258,8 +402,15 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCadastrarRoute: AuthenticatedCadastrarRoute,
+  AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedFuncionariosRoute: AuthenticatedFuncionariosRoute,
+  AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
+  AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
+  AuthenticatedPerdasRoute: AuthenticatedPerdasRoute,
   AuthenticatedProximosRoute: AuthenticatedProximosRoute,
+  AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
+  AuthenticatedResponsaveisRoute: AuthenticatedResponsaveisRoute,
   AuthenticatedVencidosRoute: AuthenticatedVencidosRoute,
   AuthenticatedProdutosIdRoute: AuthenticatedProdutosIdRoute,
   AuthenticatedProdutosIndexRoute: AuthenticatedProdutosIndexRoute,
