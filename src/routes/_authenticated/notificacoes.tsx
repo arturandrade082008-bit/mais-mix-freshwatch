@@ -68,7 +68,13 @@ function Pagina() {
         </TabsContent>
         <TabsContent value="manual">
           <p className="mb-4 text-sm text-muted-foreground">Aberturas solicitadas · envio e entrega não confirmados</p>
-          {erroAberturas ? <Vazio texto="Não foi possível carregar o histórico." /> : carregandoAberturas ? <Vazio texto="Carregando histórico…" /> : !aberturas.length ? <Vazio texto="Nenhuma abertura de alerta registrada." /> : <div className="overflow-x-auto border rounded-lg bg-card"><Table>
+          {!carregandoAberturas && !erroAberturas && <div className="grid gap-3 md:hidden">{aberturas.map((r) => <article key={r.id} className="border rounded-lg bg-card p-3 space-y-2">
+            <h2 className="font-semibold">{r.produto_nome}</h2>
+            <p className="text-sm">{r.responsavel_nome} · {formatarTelefone(r.telefone)}</p>
+            <p className="text-xs text-muted-foreground">{formatarDataHora(r.created_at)} · Abertura solicitada</p>
+            <details><summary className="cursor-pointer text-sm text-primary">Ver mensagem</summary><p className="mt-2 whitespace-pre-wrap break-words text-sm">{r.mensagem}</p></details>
+          </article>)}</div>}
+          {erroAberturas ? <Vazio texto="Não foi possível carregar o histórico." /> : carregandoAberturas ? <Vazio texto="Carregando histórico…" /> : !aberturas.length ? <Vazio texto="Nenhuma abertura de alerta registrada." /> : <div className="hidden md:block overflow-x-auto border rounded-lg bg-card"><Table>
             <TableHeader><TableRow>{["Data / hora", "Produto", "Responsável", "Status", "Mensagem"].map((c) => <TableHead key={c}>{c}</TableHead>)}</TableRow></TableHeader>
             <TableBody>{aberturas.map((r) => <TableRow key={r.id}>
               <TableCell className="whitespace-nowrap">{formatarDataHora(r.created_at)}</TableCell><TableCell>{r.produto_nome}</TableCell>

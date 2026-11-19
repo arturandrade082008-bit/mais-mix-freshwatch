@@ -193,7 +193,7 @@ function Pagina() {
               placeholder="(11) 98765-4321"
             />
             <Button type="button" variant="outline" disabled={!normalizarTelefone(f.telefone)} onClick={() => window.open(linkWhatsapp(f.telefone, "Teste de abertura do WhatsApp – Supermercado Mais Mix."), "_blank", "noopener,noreferrer")}><MessageCircle /> Testar abertura do WhatsApp</Button>
-            <Label>Setor responsável</Label>
+            <Label className="block">Setor responsável</Label>
             <Select value={f.setor_id} onValueChange={(v) => setF({ ...f, setor_id: v })}>
               <SelectTrigger>
                 <SelectValue />

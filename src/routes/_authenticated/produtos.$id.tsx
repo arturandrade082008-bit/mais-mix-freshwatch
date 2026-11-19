@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, ClipboardCheck, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, Loader2, Pencil, Plus, Trash2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -18,6 +18,7 @@ import type { VLote } from "@/lib/tipos";
 import { classeLinha, PageHeader, Painel, StatusValidade, Vazio } from "@/components/app/ui";
 import { LoteDialog } from "@/components/app/LoteDialog";
 import { ProvidenciaDialog } from "@/components/app/ProvidenciaDialog";
+import { WhatsAppManualDialog } from "@/components/app/WhatsAppManualDialog";
 import { ProdutoCampos, produtoParaBanco, validarProduto, type ProdutoFormDados } from "@/components/app/ProdutoForm";
 
 export const Route = createFileRoute("/_authenticated/produtos/$id")({
@@ -38,6 +39,7 @@ function Ficha() {
   const [loteAberto, setLoteAberto] = useState(false);
   const [loteEdit, setLoteEdit] = useState<VLote | null>(null);
   const [lotePv, setLotePv] = useState<VLote | null>(null);
+  const [loteWa, setLoteWa] = useState<VLote | null>(null);
   const [excluirLote, setExcluirLote] = useState<VLote | null>(null);
   const [excluirProduto, setExcluirProduto] = useState(false);
   const [editando, setEditando] = useState<ProdutoFormDados | null>(null);
@@ -152,6 +154,7 @@ function Ficha() {
                     <TableCell className="tabular">{formatarData(l.data_fabricacao)}</TableCell>
                     <TableCell>{l.criado_por_nome}<span className="block text-xs text-muted-foreground">{formatarDataHora(l.created_at)}</span></TableCell>
                     <TableCell className="text-right whitespace-nowrap">
+                      {Number(l.quantidade) > 0 && <Button size="sm" variant="outline" onClick={() => setLoteWa(l)}><MessageCircle /> Enviar alerta pelo WhatsApp</Button>}
                       {Number(l.quantidade) > 0 && <Button size="sm" variant="outline" onClick={() => setLotePv(l)}><ClipboardCheck /> Providência</Button>}
                       {podeEditarLote(l) && <Button size="icon" variant="ghost" aria-label="Editar lote" onClick={() => setLoteEdit(l)}><Pencil /></Button>}
                       {me?.isAdmin && <Button size="icon" variant="ghost" aria-label="Excluir lote" className="text-destructive" onClick={() => setExcluirLote(l)}><Trash2 /></Button>}
@@ -205,6 +208,7 @@ function Ficha() {
         lote={loteEdit}
       />
       <ProvidenciaDialog lote={lotePv} onOpenChange={(v) => !v && setLotePv(null)} />
+      <WhatsAppManualDialog key={loteWa?.id ?? "fechado"} lote={loteWa} onClose={() => setLoteWa(null)} />
 
       <Dialog open={!!editando} onOpenChange={(v) => !v && setEditando(null)}>
         <DialogContent className="max-w-2xl">
