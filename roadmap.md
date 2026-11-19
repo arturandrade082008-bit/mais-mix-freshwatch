@@ -1,5 +1,7 @@
 # Roadmap – Mais Mix Controle de Validades
 
+- [x] Reformular envio manual por wa.me, seleção de responsável, teste de abertura e histórico persistente sem confirmação fictícia de envio; validado com sessão real, sem enviar mensagem.
+
 - [x] Banco de dados, permissões e histórico automático
 - [x] Login por usuário/senha + criação do primeiro administrador
 - [x] Corrigir abertura do sistema e limites entre código público e servidor
@@ -8,7 +10,7 @@
 - [x] Histórico de atividades, relatórios (PDF/Excel/impressão) implementados
 - [x] Funcionários, responsáveis WhatsApp, configurações implementados
 - [x] Verificação diária agendada para 08h de São Paulo (ativa após publicação)
-- [ ] Ativar WhatsApp e confirmar envio/recebimento de status — conexão não autorizada; faltam modelo aprovado, destino e publicação
-- [ ] Validar cadastros e relatórios com usuário real — teste temporário não autorizado; aguarda criação do administrador e login
-- [x] Confirmado: responsáveis recebem no WhatsApp normal; mercado envia por conta Business
+- [ ] Ativar envio automático Business opcional e confirmar entrega — faltam conexão autorizada, modelo aprovado, destino e publicação; não bloqueia envio manual.
+- [ ] Validar relatórios com usuário real — cadastro e histórico manual validados; relatórios aguardam revisão específica.
+- [x] WhatsApp comum por envio manual; Business apenas para automação opcional.
 - [x] Usar o logo oficial enviado pelo usuário (limpar ícone sobreposto)

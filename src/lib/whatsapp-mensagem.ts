@@ -83,6 +83,14 @@ export function normalizarTelefone(entrada: string): string | null {
   return d;
 }
 
+/** Link oficial para envio manual; a confirmação acontece no WhatsApp. */
+export function linkWhatsapp(telefone: string, mensagem: string): string {
+  const numero = normalizarTelefone(telefone);
+  if (!numero) throw new Error("Informe um WhatsApp válido com DDD.");
+  if (!mensagem.trim() || mensagem.length > 8000) throw new Error("Mensagem inválida.");
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+}
+
 export function formatarTelefone(d: string): string {
   if (!d) return "";
   const local = d.startsWith("55") ? d.slice(2) : d;

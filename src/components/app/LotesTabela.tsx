@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ClipboardCheck, FileDown, FileSpreadsheet, Printer, Search } from "lucide-react";
+import { ClipboardCheck, FileDown, FileSpreadsheet, Printer, Search, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,6 +14,7 @@ import { agoraTexto, exportarExcel, exportarPDF, type Coluna } from "@/lib/expor
 import { cn } from "@/lib/utils";
 import { classeLinha, StatusValidade, Vazio } from "./ui";
 import { ProvidenciaDialog } from "./ProvidenciaDialog";
+import { WhatsAppManualDialog } from "./WhatsAppManualDialog";
 
 export function situacaoLote(l: VLote): "pendente" | "providenciado" | "baixado" {
   if (Number(l.quantidade) <= 0) return "baixado";
@@ -31,6 +32,7 @@ export function LotesTabela({ lotes, modo }: { lotes: VLote[]; modo: "proximos" 
   const [nivel, setNivel] = useState("todos");
   const [situacao, setSituacao] = useState("todos");
   const [lotePv, setLotePv] = useState<VLote | null>(null);
+  const [loteWa, setLoteWa] = useState<VLote | null>(null);
 
   const funcionarios = useMemo(() => [...new Set(lotes.map((l) => l.criado_por_nome))].sort(), [lotes]);
 
@@ -161,6 +163,7 @@ export function LotesTabela({ lotes, modo }: { lotes: VLote[]; modo: "proximos" 
                     <ClipboardCheck /> Registrar providência
                   </Button>
                 )}
+                {Number(l.quantidade) > 0 && <Button size="sm" variant="outline" className="mt-2 w-full h-auto min-h-9 whitespace-normal" onClick={() => setLoteWa(l)}><MessageCircle /> Enviar alerta pelo WhatsApp</Button>}
               </div>
             ))}
           </div>
@@ -195,6 +198,7 @@ export function LotesTabela({ lotes, modo }: { lotes: VLote[]; modo: "proximos" 
                       )}
                     </TableCell>
                     <TableCell className="no-print">
+                      {Number(l.quantidade) > 0 && <Button size="sm" variant="outline" className="mb-2" onClick={() => setLoteWa(l)}><MessageCircle /> Enviar alerta pelo WhatsApp</Button>}
                       {Number(l.quantidade) > 0 && (
                         <Button size="sm" variant={modo === "vencidos" ? "destructive" : "outline"} onClick={() => setLotePv(l)}>
                           <ClipboardCheck /> Providência
@@ -209,6 +213,7 @@ export function LotesTabela({ lotes, modo }: { lotes: VLote[]; modo: "proximos" 
         </>
       )}
       <ProvidenciaDialog lote={lotePv} onOpenChange={(v) => !v && setLotePv(null)} />
+      <WhatsAppManualDialog key={loteWa?.id ?? "fechado"} lote={loteWa} onClose={() => setLoteWa(null)} />
     </div>
   );
 }

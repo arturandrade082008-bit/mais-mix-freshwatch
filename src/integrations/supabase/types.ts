@@ -487,6 +487,74 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_aberturas: {
+        Row: {
+          created_at: string
+          id: string
+          lote_id: string | null
+          mensagem: string
+          produto_nome: string
+          responsavel_id: string | null
+          responsavel_nome: string
+          status: string
+          telefone: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lote_id?: string | null
+          mensagem: string
+          produto_nome: string
+          responsavel_id?: string | null
+          responsavel_nome: string
+          status?: string
+          telefone: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lote_id?: string | null
+          mensagem?: string
+          produto_nome?: string
+          responsavel_id?: string | null
+          responsavel_nome?: string
+          status?: string
+          telefone?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_aberturas_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_aberturas_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "v_lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_aberturas_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_responsaveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_aberturas_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       whatsapp_envios: {
         Row: {
           alerta_id: string | null

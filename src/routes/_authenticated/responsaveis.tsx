@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Save } from "lucide-react";
+import { Plus, Pencil, Trash2, Save, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { responsaveisQuery } from "@/lib/gestao";
 import { meQuery, setoresQuery, configQuery, erroMsg } from "@/lib/dados";
 import { supabase } from "@/integrations/supabase/client";
 import { paginaHead } from "@/lib/seo";
-import { normalizarTelefone, formatarTelefone } from "@/lib/whatsapp-mensagem";
+import { normalizarTelefone, formatarTelefone, linkWhatsapp } from "@/lib/whatsapp-mensagem";
 import { rotuloEtapa } from "@/lib/validade";
 import { PageHeader, Vazio } from "@/components/app/ui";
 import { SemPermissao } from "@/components/app/AppShell";
@@ -135,7 +135,10 @@ function Pagina() {
               <p className="mt-2 text-xs text-muted-foreground">
                 {r.etapas.map(rotuloEtapa).join(" · ")}
               </p>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" asChild>
+                  <a href={linkWhatsapp(r.telefone, "Teste de abertura do WhatsApp – Supermercado Mais Mix.")} target="_blank" rel="noopener noreferrer"><MessageCircle /> Testar abertura</a>
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
@@ -189,6 +192,7 @@ function Pagina() {
               onChange={(e) => setF({ ...f, telefone: e.target.value })}
               placeholder="(11) 98765-4321"
             />
+            <Button type="button" variant="outline" disabled={!normalizarTelefone(f.telefone)} onClick={() => window.open(linkWhatsapp(f.telefone, "Teste de abertura do WhatsApp – Supermercado Mais Mix."), "_blank", "noopener,noreferrer")}><MessageCircle /> Testar abertura do WhatsApp</Button>
             <Label>Setor responsável</Label>
             <Select value={f.setor_id} onValueChange={(v) => setF({ ...f, setor_id: v })}>
               <SelectTrigger>

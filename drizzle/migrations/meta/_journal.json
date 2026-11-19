@@ -22,6 +22,13 @@
       "when": 1795050690333,
       "tag": "0002_restrict_selected_reads_to_active_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795055066408,
+      "tag": "0003_whatsapp_manual_history",
+      "breakpoints": true
     }
   ]
 }

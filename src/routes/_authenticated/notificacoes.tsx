@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { registrosQuery, enviosQuery } from "@/lib/gestao";
+import { registrosQuery, enviosQuery, aberturasQuery } from "@/lib/gestao";
 import { meQuery, erroMsg } from "@/lib/dados";
 import { reenviarEnvio } from "@/lib/whatsapp.functions";
 import { paginaHead } from "@/lib/seo";
@@ -33,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/notificacoes")({
 });
 function Pagina() {
   const { data: alertas } = useSuspenseQuery(registrosQuery("alertas"));
+  const { data: aberturas = [], error: erroAberturas, isPending: carregandoAberturas } = useQuery(aberturasQuery);
   const { data: me } = useQuery(meQuery);
   const { data: envios = [], error } = useQuery({ ...enviosQuery, enabled: !!me?.isGestor });
   const qc = useQueryClient();
@@ -57,12 +58,24 @@ function Pagina() {
     <>
       <PageHeader titulo="Notificações" />
       <Tabs defaultValue="alertas">
-        <TabsList className="mb-4">
+        <TabsList className="mb-4 flex flex-wrap h-auto justify-start">
           <TabsTrigger value="alertas">Alertas de validade</TabsTrigger>
+          <TabsTrigger value="manual">WhatsApp manual</TabsTrigger>
           {me?.isGestor && <TabsTrigger value="envios">Envios WhatsApp</TabsTrigger>}
         </TabsList>
         <TabsContent value="alertas">
           <RegistrosTabela registros={alertas} titulo="Alertas de validade" />
+        </TabsContent>
+        <TabsContent value="manual">
+          <p className="mb-4 text-sm text-muted-foreground">Aberturas solicitadas · envio e entrega não confirmados</p>
+          {erroAberturas ? <Vazio texto="Não foi possível carregar o histórico." /> : carregandoAberturas ? <Vazio texto="Carregando histórico…" /> : !aberturas.length ? <Vazio texto="Nenhuma abertura de alerta registrada." /> : <div className="overflow-x-auto border rounded-lg bg-card"><Table>
+            <TableHeader><TableRow>{["Data / hora", "Produto", "Responsável", "Status", "Mensagem"].map((c) => <TableHead key={c}>{c}</TableHead>)}</TableRow></TableHeader>
+            <TableBody>{aberturas.map((r) => <TableRow key={r.id}>
+              <TableCell className="whitespace-nowrap">{formatarDataHora(r.created_at)}</TableCell><TableCell>{r.produto_nome}</TableCell>
+              <TableCell>{r.responsavel_nome}<p className="text-xs text-muted-foreground">{formatarTelefone(r.telefone)}</p></TableCell>
+              <TableCell>Abertura solicitada</TableCell><TableCell><details><summary className="cursor-pointer">Ver mensagem</summary><p className="whitespace-pre-wrap min-w-52 max-w-80 break-words text-sm">{r.mensagem}</p></details></TableCell>
+            </TableRow>)}</TableBody>
+          </Table></div>}
         </TabsContent>
         {me?.isGestor && (
           <TabsContent value="envios">

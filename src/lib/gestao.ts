@@ -117,3 +117,8 @@ export const enviosQuery = queryOptions({
         .range(a, b),
     ),
 });
+export const aberturasQuery = queryOptions({
+  queryKey: ["whatsapp-aberturas"],
+  queryFn: () => buscarTodos<Database["public"]["Tables"]["whatsapp_aberturas"]["Row"]>((a, b) =>
+    supabase.from("whatsapp_aberturas").select("*").order("created_at", { ascending: false }).range(a, b)),
+});

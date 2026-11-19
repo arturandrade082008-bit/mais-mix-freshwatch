@@ -2,31 +2,24 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Save, RefreshCw, Send } from "lucide-react";
+import { Save, RefreshCw, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { configQuery, meQuery, erroMsg } from "@/lib/dados";
 import { supabase } from "@/integrations/supabase/client";
 import {
   statusWhatsapp,
   criarModeloWhatsapp,
-  enviarTesteWhatsapp,
   verificarAgora,
 } from "@/lib/whatsapp.functions";
 import { paginaHead } from "@/lib/seo";
 import { formatarDataHora } from "@/lib/validade";
+import { linkWhatsapp, normalizarTelefone } from "@/lib/whatsapp-mensagem";
 import { PageHeader } from "@/components/app/ui";
 import { SemPermissao } from "@/components/app/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   head: () =>
     paginaHead("Configurações", "Etapas de alerta, permissões e configuração do WhatsApp."),
@@ -40,11 +33,10 @@ function Pagina() {
   const [f, setF] = useState(cfg),
     [etapas, setEtapas] = useState(cfg.etapas_alerta.join(", ")),
     [telefone, setTelefone] = useState(""),
-    [modoTeste, setModoTeste] = useState<"template" | "texto">("template"),
+    [mostrarAutomatico, setMostrarAutomatico] = useState(false),
     [ocupado, setOcupado] = useState(false);
   const statusFn = useServerFn(statusWhatsapp),
     modeloFn = useServerFn(criarModeloWhatsapp),
-    testeFn = useServerFn(enviarTesteWhatsapp),
     verificarFn = useServerFn(verificarAgora);
   const {
     data: wa,
@@ -53,7 +45,7 @@ function Pagina() {
   } = useQuery({
     queryKey: ["whatsapp-status"],
     queryFn: () => statusFn(),
-    enabled: !!me?.isAdmin,
+    enabled: !!me?.isAdmin && mostrarAutomatico,
     retry: false,
   });
   if (!me?.isAdmin) return <SemPermissao />;
@@ -76,7 +68,7 @@ function Pagina() {
       return;
     }
     if (
-      f.whatsapp_ativo &&
+      mostrarAutomatico && f.whatsapp_ativo &&
       (!wa?.conectado || !("modelo" in wa) || wa.modelo?.status !== "APPROVED")
     ) {
       toast.error("Conecte o WhatsApp e aguarde aprovação do modelo antes de ativar.");
@@ -89,10 +81,7 @@ function Pagina() {
           etapas_alerta: Array.from(new Set(lista)).sort((a, b) => b - a),
           alertar_vencidos: f.alertar_vencidos,
           funcionario_edita_lotes: f.funcionario_edita_lotes,
-          whatsapp_ativo: f.whatsapp_ativo,
-          whatsapp_modo: "template",
-          whatsapp_template_nome: f.whatsapp_template_nome,
-          whatsapp_template_idioma: f.whatsapp_template_idioma,
+          ...(mostrarAutomatico ? { whatsapp_ativo: f.whatsapp_ativo, whatsapp_modo: "template", whatsapp_template_nome: f.whatsapp_template_nome, whatsapp_template_idioma: f.whatsapp_template_idioma } : {}),
           updated_at: new Date().toISOString(),
         })
         .eq("id", 1);
@@ -103,6 +92,13 @@ function Pagina() {
     <>
       <PageHeader titulo="Configurações" />
       <div className="max-w-3xl">
+        <section className="border-b pb-6 mb-6">
+          <h2 className="font-display text-2xl font-bold mb-3">WhatsApp comum</h2>
+          <p className="text-sm text-muted-foreground mb-4">Envio manual disponível · sem conta empresarial ou conexão Meta</p>
+          <Label htmlFor="whatsapp-teste">Número para teste com DDD</Label>
+          <Input id="whatsapp-teste" type="tel" placeholder="(11) 98765-4321" className="mt-2 mb-3" value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+          <Button variant="outline" disabled={!normalizarTelefone(telefone)} onClick={() => window.open(linkWhatsapp(telefone, "Teste de abertura do WhatsApp – Supermercado Mais Mix."), "_blank", "noopener,noreferrer")}><MessageCircle /> Testar abertura do WhatsApp</Button>
+        </section>
         <section className="border-b pb-6 mb-6">
           <h2 className="font-display text-2xl font-bold mb-4">Alertas de validade</h2>
           <Label htmlFor="etapas">Antecedência em dias</Label>
@@ -138,8 +134,8 @@ function Pagina() {
             <RefreshCw /> Verificar agora
           </Button>
         </section>
-        <section className="border-b pb-6 mb-6">
-          <h2 className="font-display text-2xl font-bold mb-3">WhatsApp do mercado</h2>
+        <details className="border-b pb-6 mb-6" onToggle={(e) => setMostrarAutomatico(e.currentTarget.open)}>
+          <summary className="cursor-pointer font-display text-xl font-bold mb-3">Envio automático Business (opcional)</summary>
           <p className="mb-3 text-sm">Conexão: {wa?.conectado ? "Conectado" : "Não conectado"}</p>
           {erroWa && <p className="text-destructive text-sm mb-3">{erroMsg(erroWa)}</p>}
           {wa?.conectado && (
@@ -191,45 +187,10 @@ function Pagina() {
               onCheckedChange={(v) => setF({ ...f, whatsapp_ativo: v })}
             />
           </div>
-        </section>
+        </details>
         <Button disabled={ocupado} onClick={salvar}>
           <Save /> Salvar configurações
         </Button>
-        <section className="mt-8 border-t pt-6">
-          <h2 className="font-display text-2xl font-bold mb-3">Teste de envio</h2>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Input
-              aria-label="WhatsApp para teste"
-              type="tel"
-              placeholder="WhatsApp com DDD"
-              value={telefone}
-              onChange={(e) => setTelefone(e.target.value)}
-            />
-            <Select
-              value={modoTeste}
-              onValueChange={(v) => setModoTeste(v as "template" | "texto")}
-            >
-              <SelectTrigger className="sm:w-56">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="template">Modelo aprovado</SelectItem>
-                <SelectItem value="texto">Resposta (24 horas)</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              disabled={ocupado || !wa?.conectado}
-              onClick={() =>
-                executar(
-                  () => testeFn({ data: { telefone, modo: modoTeste } }),
-                  "Pedido aceito pelo WhatsApp; acompanhe a entrega em Notificações.",
-                )
-              }
-            >
-              <Send /> Enviar teste
-            </Button>
-          </div>
-        </section>
       </div>
     </>
   );

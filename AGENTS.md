@@ -29,6 +29,7 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 <!-- AGENT-MEMORY:BEGIN -->
+- Keep manual wa.me openings in a separate immutable history from API sends; opening a conversation is not evidence of sending or delivery.
 - Put client-imported server function wrappers in src/lib/*.functions.ts, not src/server; the latter is blocked from the client graph.
 - Keep privileged helpers in server-only execution boundaries and load generated admin clients only there, to prevent client bundling of secrets.
 - Use shared typed management queries and record tables for activity, loss, alert and report views, so filters and exports reflect the same persisted rows.
