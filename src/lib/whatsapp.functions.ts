@@ -12,7 +12,7 @@ export const statusWhatsapp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await exigirAdmin(context);
-    const wa = await import("./whatsapp.server");
+    const wa = await import("@/server/whatsapp.server");
     if (!wa.whatsappConfigurado()) return { conectado: false as const };
     const { data: cfg } = await context.supabase.from("configuracoes").select("*").eq("id", 1).single();
     const [num, tpl] = await Promise.all([
@@ -34,7 +34,7 @@ export const criarModeloWhatsapp = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await exigirAdmin(context);
-    const wa = await import("./whatsapp.server");
+    const wa = await import("@/server/whatsapp.server");
     const { data: cfg } = await context.supabase.from("configuracoes").select("*").eq("id", 1).single();
     const r = await wa.gateway("/message_templates", {
       method: "POST",
@@ -56,7 +56,7 @@ export const enviarTesteWhatsapp = createServerFn({ method: "POST" })
     await exigirAdmin(context);
     const tel = normalizarTelefone(data.telefone);
     if (!tel) throw new Error("Número inválido. Use DDD + número, ex.: (11) 98765-4321.");
-    const wa = await import("./whatsapp.server");
+    const wa = await import("@/server/whatsapp.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cfg } = await supabaseAdmin.from("configuracoes").select("*").eq("id", 1).single();
     const mensagem = "✅ Teste do sistema de validades – Supermercado Mais Mix. Se você recebeu esta mensagem, a integração com o WhatsApp está funcionando.";
@@ -66,7 +66,7 @@ export const enviarTesteWhatsapp = createServerFn({ method: "POST" })
         telefone: tel,
         tipo: "teste",
         modo: data.modo,
-        produto_nome: data.modo === "template" ? TEMPLATE_EXEMPLO[0] : "Mensagem de teste",
+        produto_nome: data.modo === "template" ? (TEMPLATE_EXEMPLO[0] ?? "Produto de teste") : "Mensagem de teste",
         mensagem,
         parametros: TEMPLATE_EXEMPLO,
         status: "enviando",
@@ -105,7 +105,7 @@ export const verificarAgora = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await exigirAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { executarVerificacao } = await import("./alertas.server");
+    const { executarVerificacao } = await import("@/server/alertas.server");
     return executarVerificacao(supabaseAdmin, 20000);
   });
 
@@ -122,6 +122,7 @@ export const reenviarEnvio = createServerFn({ method: "POST" })
       .in("status", ["failed", "incerto"]);
     if (error) throw new Error(error.message);
     const { data: cfg } = await supabaseAdmin.from("configuracoes").select("*").eq("id", 1).single();
-    const { enviarPendentes } = await import("./whatsapp.server");
-    return enviarPendentes(supabaseAdmin, cfg!, Date.now() + 15000, 10);
+    const { enviarPendentes } = await import("@/server/whatsapp.server");
+    if (!cfg) throw new Error("Configurações não encontradas.");
+    return enviarPendentes(supabaseAdmin, cfg, Date.now() + 15000, 10);
   });

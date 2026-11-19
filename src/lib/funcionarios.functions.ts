@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { emailDoUsuario, USUARIO_REGEX } from "@/lib/constants";
@@ -10,10 +10,10 @@ async function exigirAdmin(ctx: { supabase: any; userId: string }) {
   if (error || !data) throw new Error("Apenas administradores podem realizar esta ação.");
 }
 
-async function admin() {
+const admin = createServerOnlyFn(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
-}
+});
 
 /** Indica se o sistema ainda não tem nenhum usuário (primeiro acesso). */
 export const statusInicial = createServerFn({ method: "GET" }).handler(async () => {
@@ -32,7 +32,7 @@ const novoSchema = z.object({
   papel: papelSchema,
 });
 
-async function criarUsuario(dados: z.infer<typeof novoSchema>) {
+const criarUsuario = createServerOnlyFn(async (dados: z.infer<typeof novoSchema>) => {
   const sb = await admin();
   const { data: existe } = await sb.from("profiles").select("id").eq("usuario", dados.usuario).maybeSingle();
   if (existe) throw new Error("Este usuário de acesso já existe.");
@@ -61,7 +61,7 @@ async function criarUsuario(dados: z.infer<typeof novoSchema>) {
     throw new Error("Falha ao salvar a permissão: " + e2.message);
   }
   return { id };
-}
+});
 
 export const criarPrimeiroAdmin = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => novoSchema.omit({ papel: true }).parse(i))

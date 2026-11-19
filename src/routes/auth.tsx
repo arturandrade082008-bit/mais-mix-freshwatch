@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { emailDoUsuario, USUARIO_REGEX } from "@/lib/constants";
-import { criarPrimeiroAdmin, statusInicial } from "@/server/funcionarios.functions";
+import { criarPrimeiroAdmin, statusInicial } from "@/lib/funcionarios.functions";
 import { erroMsg } from "@/lib/dados";
 import logo from "@/assets/logo-mais-mix.png";
 

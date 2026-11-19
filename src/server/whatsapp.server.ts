@@ -22,7 +22,7 @@ export async function gateway(path: string, init: { method?: string; body?: unkn
       "Content-Type": "application/json",
       ...(init.headers ?? {}),
     },
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    body: init.body === undefined ? null : JSON.stringify(init.body),
   });
   const texto = await res.text();
   let json: any = null;
@@ -95,7 +95,8 @@ export async function enviarPendentes(admin: Admin, cfg: Cfg, prazo: number, lim
         lista.length = 0;
         return;
       }
-      const e = lista.shift()!;
+      const e = lista.shift();
+      if (!e) return;
       const tentativas = e.tentativas + 1;
       const { data: claim } = await admin
         .from("whatsapp_envios")
