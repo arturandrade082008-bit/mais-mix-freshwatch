@@ -1,0 +1,129 @@
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, type ReactNode } from "react";
+import {
+  AlertTriangle, BarChart3, Bell, CalendarClock, ClipboardList, History, Home, LogOut, MessageCircle,
+  Package, PackagePlus, Settings, Trash2, Users,
+} from "lucide-react";
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset,
+  SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
+} from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { meQuery } from "@/lib/dados";
+import { PAPEL_LABEL } from "@/lib/constants";
+import { useRealtimeInvalidate } from "./useRealtime";
+import logo from "@/assets/logo-mais-mix.png";
+
+type Item = { to: string; label: string; icon: typeof Home; gestor?: boolean; admin?: boolean };
+const ITENS: Item[] = [
+  { to: "/painel", label: "Início", icon: Home },
+  { to: "/cadastrar", label: "Cadastrar produto", icon: PackagePlus },
+  { to: "/produtos", label: "Produtos cadastrados", icon: Package },
+  { to: "/proximos", label: "Próximos do vencimento", icon: CalendarClock },
+  { to: "/vencidos", label: "Produtos vencidos", icon: AlertTriangle },
+  { to: "/perdas", label: "Controle de perdas", icon: Trash2 },
+  { to: "/historico", label: "Histórico de atividades", icon: History },
+  { to: "/notificacoes", label: "Notificações", icon: Bell },
+  { to: "/relatorios", label: "Relatórios", icon: BarChart3, gestor: true },
+  { to: "/funcionarios", label: "Funcionários", icon: Users, gestor: true },
+  { to: "/whatsapp", label: "Responsáveis WhatsApp", icon: MessageCircle, gestor: true },
+  { to: "/configuracoes", label: "Configurações", icon: Settings, admin: true },
+];
+
+function Menu() {
+  const { data: me } = useQuery(meQuery);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const { setOpenMobile } = useSidebar();
+  const itens = ITENS.filter((i) => (!i.gestor || me?.isGestor) && (!i.admin || me?.isAdmin));
+  return (
+    <SidebarMenu>
+      {itens.map((i) => {
+        const ativo = path === i.to || path.startsWith(i.to + "/");
+        return (
+          <SidebarMenuItem key={i.to}>
+            <SidebarMenuButton asChild isActive={ativo} className="h-10 text-[15px] data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground">
+              <Link to={i.to} onClick={() => setOpenMobile(false)}>
+                <i.icon />
+                <span>{i.label}</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
+    </SidebarMenu>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { data: me } = useQuery(meQuery);
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  useRealtimeInvalidate();
+
+  useEffect(() => {
+    if (me === null) navigate({ to: "/auth", replace: true });
+  }, [me, navigate]);
+
+  async function sair() {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+
+  return (
+    <SidebarProvider>
+      <Sidebar className="no-print">
+        <SidebarHeader className="p-3">
+          <div className="rounded-lg bg-card p-2">
+            <img src={logo} alt="Supermercado Mais Mix" width={1040} height={352} className="w-full h-auto" />
+          </div>
+          <p className="px-1 pt-1 font-display text-xs uppercase tracking-[0.25em] text-sidebar-foreground/70">Controle de validades</p>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <Menu />
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter className="p-3 border-t border-sidebar-border">
+          {me && (
+            <div className="px-1 text-sm">
+              <p className="font-semibold truncate">{me.nome}</p>
+              <p className="text-xs text-sidebar-foreground/70">{PAPEL_LABEL[me.papel]}{me.cargo ? ` · ${me.cargo}` : ""}</p>
+            </div>
+          )}
+          <Button variant="ghost" className="justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={sair}>
+            <LogOut /> Sair
+          </Button>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset className="bg-background min-w-0">
+        <header className="no-print sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-card/95 backdrop-blur px-3 md:px-6">
+          <SidebarTrigger className="text-primary" />
+          <span className="font-display text-lg font-bold text-primary tracking-wide">MAIS MIX</span>
+          <span className="hidden sm:inline text-sm text-muted-foreground">Controle de Validades</span>
+          <div className="ml-auto flex items-center gap-2">
+            <Button asChild size="sm" variant="destructive">
+              <Link to="/cadastrar"><PackagePlus /> <span className="hidden sm:inline">Cadastrar</span></Link>
+            </Button>
+          </div>
+        </header>
+        <main className="flex-1 p-3 md:p-6 max-w-[1500px] w-full mx-auto">{children}</main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
+export function SemPermissao() {
+  return (
+    <div className="rounded-xl border bg-card p-10 text-center">
+      <ClipboardList className="mx-auto size-10 text-muted-foreground" />
+      <h2 className="mt-3 font-display text-2xl font-bold">Acesso restrito</h2>
+      <p className="text-muted-foreground">Seu nível de acesso não permite ver esta página.</p>
+    </div>
+  );
+}

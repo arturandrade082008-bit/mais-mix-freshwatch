@@ -10,33 +10,134 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedCadastrarRouteImport } from './routes/_authenticated/cadastrar'
+import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as AuthenticatedProximosRouteImport } from './routes/_authenticated/proximos'
+import { Route as AuthenticatedVencidosRouteImport } from './routes/_authenticated/vencidos'
+import { Route as ApiPublicCronVerificarValidadesRouteImport } from './routes/api/public/cron/verificar-validades'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedCadastrarRoute = AuthenticatedCadastrarRouteImport.update({
+  id: '/cadastrar',
+  path: '/cadastrar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProximosRoute = AuthenticatedProximosRouteImport.update({
+  id: '/proximos',
+  path: '/proximos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVencidosRoute = AuthenticatedVencidosRouteImport.update({
+  id: '/vencidos',
+  path: '/vencidos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPublicCronVerificarValidadesRoute =
+  ApiPublicCronVerificarValidadesRouteImport.update({
+    id: '/api/public/cron/verificar-validades',
+    path: '/api/public/cron/verificar-validades',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/painel': typeof AuthenticatedPainelRoute
+  '/proximos': typeof AuthenticatedProximosRoute
+  '/vencidos': typeof AuthenticatedVencidosRoute
+  '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/painel': typeof AuthenticatedPainelRoute
+  '/proximos': typeof AuthenticatedProximosRoute
+  '/vencidos': typeof AuthenticatedVencidosRoute
+  '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/_authenticated/painel': typeof AuthenticatedPainelRoute
+  '/_authenticated/proximos': typeof AuthenticatedProximosRoute
+  '/_authenticated/vencidos': typeof AuthenticatedVencidosRoute
+  '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/cadastrar'
+    | '/painel'
+    | '/proximos'
+    | '/vencidos'
+    | '/api/public/cron/verificar-validades'
+    | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/cadastrar'
+    | '/painel'
+    | '/proximos'
+    | '/vencidos'
+    | '/api/public/cron/verificar-validades'
+    | '/api/public/whatsapp/webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/cadastrar'
+    | '/_authenticated/painel'
+    | '/_authenticated/proximos'
+    | '/_authenticated/vencidos'
+    | '/api/public/cron/verificar-validades'
+    | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ApiPublicCronVerificarValidadesRoute: typeof ApiPublicCronVerificarValidadesRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +149,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/cadastrar': {
+      id: '/_authenticated/cadastrar'
+      path: '/cadastrar'
+      fullPath: '/cadastrar'
+      preLoaderRoute: typeof AuthenticatedCadastrarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/painel': {
+      id: '/_authenticated/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof AuthenticatedPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/proximos': {
+      id: '/_authenticated/proximos'
+      path: '/proximos'
+      fullPath: '/proximos'
+      preLoaderRoute: typeof AuthenticatedProximosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vencidos': {
+      id: '/_authenticated/vencidos'
+      path: '/vencidos'
+      fullPath: '/vencidos'
+      preLoaderRoute: typeof AuthenticatedVencidosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/cron/verificar-validades': {
+      id: '/api/public/cron/verificar-validades'
+      path: '/api/public/cron/verificar-validades'
+      fullPath: '/api/public/cron/verificar-validades'
+      preLoaderRoute: typeof ApiPublicCronVerificarValidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCadastrarRoute: typeof AuthenticatedCadastrarRoute
+  AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
+  AuthenticatedProximosRoute: typeof AuthenticatedProximosRoute
+  AuthenticatedVencidosRoute: typeof AuthenticatedVencidosRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCadastrarRoute: AuthenticatedCadastrarRoute,
+  AuthenticatedPainelRoute: AuthenticatedPainelRoute,
+  AuthenticatedProximosRoute: AuthenticatedProximosRoute,
+  AuthenticatedVencidosRoute: AuthenticatedVencidosRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ApiPublicCronVerificarValidadesRoute: ApiPublicCronVerificarValidadesRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

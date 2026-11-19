@@ -1,0 +1,1 @@
+alter table public.whatsapp_envios add column parametros jsonb not null default '[]'::jsonb;

@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795046173431,
+      "tag": "0000_estrutura_controle_validades",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795046349083,
+      "tag": "0001_envios_parametros",
+      "breakpoints": true
+    }
+  ]
+}

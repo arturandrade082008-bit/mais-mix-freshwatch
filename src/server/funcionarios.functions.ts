@@ -1,0 +1,135 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { emailDoUsuario, USUARIO_REGEX } from "@/lib/constants";
+
+const papelSchema = z.enum(["admin", "gerencia", "funcionario"]);
+
+async function exigirAdmin(ctx: { supabase: any; userId: string }) {
+  const { data, error } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+  if (error || !data) throw new Error("Apenas administradores podem realizar esta ação.");
+}
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+/** Indica se o sistema ainda não tem nenhum usuário (primeiro acesso). */
+export const statusInicial = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = await admin();
+  const { count, error } = await sb.from("profiles").select("id", { count: "exact", head: true });
+  if (error) throw new Error("Não foi possível verificar o sistema.");
+  return { precisaAdmin: (count ?? 0) === 0 };
+});
+
+const novoSchema = z.object({
+  nome_completo: z.string().trim().min(3, "Informe o nome completo").max(120),
+  usuario: z.string().trim().toLowerCase().regex(USUARIO_REGEX, "Usuário: 3 a 30 letras minúsculas, números, ponto, hífen ou _"),
+  senha: z.string().min(6, "A senha deve ter pelo menos 6 caracteres").max(72),
+  setor_id: z.string().uuid().nullable(),
+  cargo: z.string().trim().max(80).nullable(),
+  papel: papelSchema,
+});
+
+async function criarUsuario(dados: z.infer<typeof novoSchema>) {
+  const sb = await admin();
+  const { data: existe } = await sb.from("profiles").select("id").eq("usuario", dados.usuario).maybeSingle();
+  if (existe) throw new Error("Este usuário de acesso já existe.");
+  const { data: criado, error } = await sb.auth.admin.createUser({
+    email: emailDoUsuario(dados.usuario),
+    password: dados.senha,
+    email_confirm: true,
+    user_metadata: { nome: dados.nome_completo, usuario: dados.usuario },
+  });
+  if (error || !criado.user) throw new Error(error?.message ?? "Falha ao criar usuário.");
+  const id = criado.user.id;
+  const { error: e1 } = await sb.from("profiles").insert({
+    id,
+    nome_completo: dados.nome_completo,
+    usuario: dados.usuario,
+    setor_id: dados.setor_id,
+    cargo: dados.cargo,
+  });
+  if (e1) {
+    await sb.auth.admin.deleteUser(id);
+    throw new Error("Falha ao salvar o perfil: " + e1.message);
+  }
+  const { error: e2 } = await sb.from("user_roles").insert({ user_id: id, role: dados.papel });
+  if (e2) {
+    await sb.auth.admin.deleteUser(id);
+    throw new Error("Falha ao salvar a permissão: " + e2.message);
+  }
+  return { id };
+}
+
+export const criarPrimeiroAdmin = createServerFn({ method: "POST" })
+  .inputValidator((i: unknown) => novoSchema.omit({ papel: true }).parse(i))
+  .handler(async ({ data }) => {
+    const sb = await admin();
+    const { count } = await sb.from("profiles").select("id", { count: "exact", head: true });
+    if ((count ?? 0) > 0) throw new Error("O administrador inicial já foi criado.");
+    return criarUsuario({ ...data, papel: "admin" });
+  });
+
+export const criarFuncionario = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => novoSchema.parse(i))
+  .handler(async ({ data, context }) => {
+    await exigirAdmin(context);
+    return criarUsuario(data);
+  });
+
+const edicaoSchema = z.object({
+  id: z.string().uuid(),
+  nome_completo: z.string().trim().min(3).max(120),
+  setor_id: z.string().uuid().nullable(),
+  cargo: z.string().trim().max(80).nullable(),
+  papel: papelSchema,
+  ativo: z.boolean(),
+});
+
+export const atualizarFuncionario = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => edicaoSchema.parse(i))
+  .handler(async ({ data, context }) => {
+    await exigirAdmin(context);
+    if (data.id === context.userId && (data.papel !== "admin" || !data.ativo)) {
+      throw new Error("Você não pode remover seu próprio acesso de administrador.");
+    }
+    const sb = await admin();
+    const { error } = await sb
+      .from("profiles")
+      .update({ nome_completo: data.nome_completo, setor_id: data.setor_id, cargo: data.cargo, ativo: data.ativo, updated_at: new Date().toISOString() })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    await sb.from("user_roles").delete().eq("user_id", data.id);
+    const { error: e2 } = await sb.from("user_roles").insert({ user_id: data.id, role: data.papel });
+    if (e2) throw new Error(e2.message);
+    const { error: e3 } = await sb.auth.admin.updateUserById(data.id, { ban_duration: data.ativo ? "none" : "876000h" });
+    if (e3) throw new Error(e3.message);
+    return { ok: true };
+  });
+
+export const redefinirSenha = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), senha: z.string().min(6).max(72) }).parse(i))
+  .handler(async ({ data, context }) => {
+    await exigirAdmin(context);
+    const sb = await admin();
+    const { error } = await sb.auth.admin.updateUserById(data.id, { password: data.senha });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const excluirFuncionario = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    await exigirAdmin(context);
+    if (data.id === context.userId) throw new Error("Você não pode excluir o próprio usuário.");
+    const sb = await admin();
+    const { error } = await sb.auth.admin.deleteUser(data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
