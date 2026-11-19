@@ -1,5 +1,7 @@
 # Roadmap – Mais Mix Controle de Validades
 
+- [ ] Aprimorar cadastro inteligente e câmera, criação atômica de produto/lote, filtros, relatórios por lote e etapa de 1 dia; validar com dados reais sem alterar os cadastros existentes.
+
 - [x] Reformular envio manual por wa.me, seleção de responsável, teste de abertura e histórico persistente sem confirmação fictícia de envio; validado com sessão real, sem enviar mensagem.
 
 - [x] Banco de dados, permissões e histórico automático

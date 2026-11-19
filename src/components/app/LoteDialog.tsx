@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { erroMsg } from "@/lib/dados";
 import { hojeSP } from "@/lib/validade";
 import type { VLote } from "@/lib/tipos";
+import { dataValida } from "@/lib/produtos";
 
 export interface LoteForm {
   codigo_lote: string;
@@ -25,13 +26,14 @@ export const loteVazio: LoteForm = { codigo_lote: "", data_fabricacao: "", data_
 export function validarLote(f: LoteForm, criando: boolean): string | null {
   if (!f.data_validade) return "Informe a data de validade.";
   const hoje = hojeSP();
-  if (f.data_validade < "2000-01-01" || f.data_validade > "2100-12-31") return "Data de validade inválida.";
+  if (!dataValida(f.data_validade) || f.data_validade < "2000-01-01" || f.data_validade > "2100-12-31") return "Data de validade inválida.";
   if (f.data_fabricacao) {
+    if (!dataValida(f.data_fabricacao)) return "Data de fabricação inválida.";
     if (f.data_fabricacao > f.data_validade) return "A fabricação não pode ser depois da validade.";
     if (f.data_fabricacao > hoje) return "A data de fabricação não pode estar no futuro.";
   }
   const q = Number(f.quantidade.replace(",", "."));
-  if (!f.quantidade || Number.isNaN(q)) return "Informe a quantidade.";
+  if (!f.quantidade.trim() || !Number.isFinite(q)) return "Informe a quantidade.";
   if (q < 0 || (criando && q === 0)) return "A quantidade deve ser maior que zero.";
   if (q > 1_000_000) return "Quantidade muito alta.";
   return null;

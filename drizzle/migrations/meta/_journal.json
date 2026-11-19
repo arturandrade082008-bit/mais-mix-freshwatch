@@ -29,6 +29,13 @@
       "when": 1795055066408,
       "tag": "0003_whatsapp_manual_history",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795057311142,
+      "tag": "0004_cadastro_atomico_produto_lote",
+      "breakpoints": true
     }
   ]
 }

@@ -859,6 +859,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      cadastrar_produto_lote: {
+        Args: { p_lote: Json; p_produto: Json }
+        Returns: string
+      }
       dashboard_resumo: { Args: { p_setor?: string }; Returns: Json }
       has_role: {
         Args: {
