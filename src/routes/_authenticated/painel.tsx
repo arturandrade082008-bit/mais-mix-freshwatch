@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { dashboardQuery, lotesAtivosQuery, meQuery, setoresQuery } from "@/lib/dados";
 import { formatarData, formatarQtd } from "@/lib/validade";
+import { AutomacaoAlertas } from "@/components/app/AutomacaoAlertas";
 import { Kpi, PageHeader, Painel, StatusValidade, Vazio } from "@/components/app/ui";
 
 export const Route = createFileRoute("/_authenticated/painel")({
@@ -61,6 +62,7 @@ function Painel_() {
           </Select>
         }
       />
+      {me?.isGestor && <div className="mb-5"><AutomacaoAlertas isAdmin={!!me.isAdmin} /></div>}
       {isLoading || !d ? (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">{Array.from({ length: 10 }).map((_, i) => <div key={i} className="h-28 rounded-xl bg-muted animate-pulse" />)}</div>
       ) : (

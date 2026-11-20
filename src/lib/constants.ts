@@ -45,9 +45,9 @@ export const ACAO_LABEL: Record<string, string> = {
 };
 
 export const STATUS_ENVIO_LABEL: Record<string, string> = {
-  pendente: "Na fila",
+  pendente: "Pendente / aguardando nova tentativa",
   enviando: "Enviando",
-  accepted: "Aceito pelo WhatsApp",
+  accepted: "Enviado à API",
   sent: "Enviado",
   delivered: "Entregue",
   read: "Lido",

@@ -36,6 +36,13 @@
       "when": 1795057311142,
       "tag": "0004_cadastro_atomico_produto_lote",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795175937596,
+      "tag": "0005_whatsapp_retry_backoff",
+      "breakpoints": true
     }
   ]
 }

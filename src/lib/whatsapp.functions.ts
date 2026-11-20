@@ -126,3 +126,49 @@ export const reenviarEnvio = createServerFn({ method: "POST" })
     if (!cfg) throw new Error("Configurações não encontradas.");
     return enviarPendentes(supabaseAdmin, cfg, Date.now() + 15000, 10);
   });
+
+/** Verificação imediata após cadastro/alteração de lote (qualquer funcionário ativo). Idempotente. */
+export const verificarImediato = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: ativo } = await context.supabase.rpc("is_active_staff");
+    if (!ativo) throw new Error("Usuário sem permissão.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { executarVerificacao } = await import("@/server/alertas.server");
+    const r = await executarVerificacao(supabaseAdmin, 8000, false);
+    return { alertasCriados: r.alertasCriados, enviados: r.enviados, falhas: r.falhas };
+  });
+
+/** Resumo para a área "Automação de alertas" do painel (admin/gerência). */
+export const resumoAutomacao = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const [{ data: a }, { data: g }] = await Promise.all([
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "gerencia" }),
+    ]);
+    if (!a && !g) throw new Error("Sem permissão.");
+    const wa = await import("@/server/whatsapp.server");
+    const { supabaseAdmin: sb } = await import("@/integrations/supabase/client.server");
+    const conta = async (st: string[]) => {
+      const { count } = await sb.from("whatsapp_envios").select("id", { count: "exact", head: true }).eq("tipo", "alerta").in("status", st);
+      return count ?? 0;
+    };
+    const [cfg, enviados, pendentes, falhas, risco] = await Promise.all([
+      sb.from("configuracoes").select("ultima_verificacao, whatsapp_ativo").eq("id", 1).single(),
+      conta(["accepted", "sent", "delivered", "read"]),
+      conta(["pendente", "enviando"]),
+      conta(["failed", "incerto"]),
+      sb.from("v_lotes").select("id", { count: "exact", head: true }).gt("quantidade", 0).lte("dias_restantes", 30),
+    ]);
+    // próxima execução: 08:00 de São Paulo (11:00 UTC)
+    const prox = new Date(); prox.setUTCHours(11, 0, 0, 0);
+    if (prox.getTime() <= Date.now()) prox.setUTCDate(prox.getUTCDate() + 1);
+    return {
+      conectado: wa.whatsappConfigurado(),
+      ativo: cfg.data?.whatsapp_ativo ?? false,
+      ultima: cfg.data?.ultima_verificacao ?? null,
+      proxima: prox.toISOString(),
+      enviados, pendentes, falhas, risco: risco.count ?? 0,
+    };
+  });

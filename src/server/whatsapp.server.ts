@@ -5,23 +5,49 @@ import type { Database } from "@/integrations/supabase/types";
 type Admin = SupabaseClient<Database>;
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/whatsapp";
 
-export function whatsappConfigurado() {
+function modoDireto() {
+  return Boolean(process.env["WHATSAPP_ACCESS_TOKEN"] && process.env["WHATSAPP_PHONE_NUMBER_ID"]);
+}
+function modoConector() {
   return Boolean(process.env["LOVABLE_API_KEY"] && process.env["WHATSAPP_API_KEY"]);
 }
 
+/** Conectado pela conexão Lovable ou pelas credenciais próprias da Meta (Cloud API). */
+export function whatsappConfigurado() {
+  return modoConector() || modoDireto();
+}
+
+const GRAPH_URL = "https://graph.facebook.com/v21.0";
+
+function urlDireta(path: string) {
+  const phone = process.env["WHATSAPP_PHONE_NUMBER_ID"]!;
+  const waba = process.env["WHATSAPP_BUSINESS_ACCOUNT_ID"];
+  const [base, qs] = path.split("?");
+  const q = qs ? `?${qs}` : "";
+  if (base === "/messages") return `${GRAPH_URL}/${phone}/messages${q}`;
+  if (base === "/phone_number") return `${GRAPH_URL}/${phone}${q}`;
+  if (base === "/message_templates") {
+    if (!waba) throw new Error("WHATSAPP_BUSINESS_ACCOUNT_ID não configurado");
+    return `${GRAPH_URL}/${waba}/message_templates${q}`;
+  }
+  throw new Error("Operação do WhatsApp não suportada: " + base);
+}
+
 export async function gateway(path: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) {
-  const lovable = process.env["LOVABLE_API_KEY"];
-  const wa = process.env["WHATSAPP_API_KEY"];
-  if (!lovable) throw new Error("LOVABLE_API_KEY não configurada");
-  if (!wa) throw new Error("WhatsApp não conectado (WHATSAPP_API_KEY ausente)");
-  const res = await fetch(`${GATEWAY_URL}${path}`, {
+  let url: string;
+  let auth: Record<string, string>;
+  if (modoConector()) {
+    url = `${GATEWAY_URL}${path}`;
+    auth = { Authorization: `Bearer ${process.env["LOVABLE_API_KEY"]}`, "X-Connection-Api-Key": process.env["WHATSAPP_API_KEY"]! };
+  } else if (modoDireto()) {
+    url = urlDireta(path);
+    auth = { Authorization: `Bearer ${process.env["WHATSAPP_ACCESS_TOKEN"]}` };
+  } else {
+    throw new Error("WhatsApp não configurado: faltam as credenciais da Meta.");
+  }
+  const res = await fetch(url, {
     method: init.method ?? "GET",
-    headers: {
-      Authorization: `Bearer ${lovable}`,
-      "X-Connection-Api-Key": wa,
-      "Content-Type": "application/json",
-      ...(init.headers ?? {}),
-    },
+    headers: { ...auth, "Content-Type": "application/json", ...(init.headers ?? {}) },
     body: init.body === undefined ? null : JSON.stringify(init.body),
   });
   const texto = await res.text();
@@ -31,8 +57,21 @@ export async function gateway(path: string, init: { method?: string; body?: unkn
   } catch {
     json = null;
   }
-  if (!res.ok) console.error(`WhatsApp gateway [${res.status}] ${path}: ${texto.slice(0, 500)}`);
+  if (!res.ok) console.error(`WhatsApp [${res.status}] ${path}: ${texto.slice(0, 500)}`);
   return { ok: res.ok, status: res.status, texto, json };
+}
+
+/** Erros que não adianta repetir (número inválido, modelo inexistente/não aprovado, parâmetros, permissão). */
+const CODIGOS_PERMANENTES = new Set([100, 131008, 131009, 131021, 131026, 131030, 131051, 132000, 132001, 132005, 132007, 132012, 132015, 132016, 190, 200, 10]);
+export function erroTemporario(status: number, codigo?: number) {
+  if (codigo !== undefined && CODIGOS_PERMANENTES.has(codigo)) return false;
+  return status >= 500 || status === 429 || codigo === 4 || codigo === 80007 || codigo === 130429 || codigo === 131048 || codigo === 131056;
+}
+export const MAX_TENTATIVAS = 5;
+/** Intervalo progressivo: 5, 15, 45, 135 min… (máx. 6 h). */
+export function proximaTentativa(tentativas: number, agora = Date.now()) {
+  const min = Math.min(5 * 3 ** Math.max(0, tentativas - 1), 360);
+  return new Date(agora + min * 60_000).toISOString();
 }
 
 export function corpoEnvio(opts: {
@@ -82,7 +121,8 @@ export async function enviarPendentes(admin: Admin, cfg: Cfg, prazo: number, lim
     .from("whatsapp_envios")
     .select("*")
     .eq("status", "pendente")
-    .lt("tentativas", 3)
+    .lt("tentativas", MAX_TENTATIVAS)
+    .lte("proximo_envio_em", new Date().toISOString())
     .order("created_at")
     .limit(limite);
   if (error) throw new Error(error.message);
@@ -125,14 +165,15 @@ export async function enviarPendentes(admin: Admin, cfg: Cfg, prazo: number, lim
             .eq("id", e.id);
           resultado.enviados++;
         } else {
-          const temporario = r.status >= 500 || r.status === 429;
-          const final = !temporario || tentativas >= 3;
+          const temporario = erroTemporario(r.status, r.json?.error?.code);
+          const final = !temporario || tentativas >= MAX_TENTATIVAS;
           await admin
             .from("whatsapp_envios")
             .update({
               status: final ? "failed" : "pendente",
               erro: erroDoGateway(r),
               failed_at: final ? agora : null,
+              proximo_envio_em: final ? agora : proximaTentativa(tentativas),
               updated_at: agora,
             })
             .eq("id", e.id);

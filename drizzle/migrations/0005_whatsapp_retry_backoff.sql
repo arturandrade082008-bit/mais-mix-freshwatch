@@ -1,0 +1,2 @@
+ALTER TABLE public.whatsapp_envios ADD COLUMN IF NOT EXISTS proximo_envio_em timestamptz NOT NULL DEFAULT now();
+CREATE INDEX IF NOT EXISTS whatsapp_envios_fila_idx ON public.whatsapp_envios (status, proximo_envio_em);

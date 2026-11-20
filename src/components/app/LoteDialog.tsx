@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { verificarImediato } from "@/lib/whatsapp.functions";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -105,6 +107,7 @@ export function LoteDialog({
     );
   }, [open, lote]);
 
+  const verificarFn = useServerFn(verificarImediato);
   async function salvar() {
     const erro = validarLote(f, !lote);
     if (erro) { toast.error(erro); return; }
@@ -116,6 +119,7 @@ export function LoteDialog({
         : await supabase.from("lotes").insert({ ...dados, produto_id: produto.id }).select("id");
       if (r.error) throw r.error;
       if (!r.data?.length) throw new Error("Você não tem permissão para alterar este lote.");
+      verificarFn().catch(() => {});
       toast.success(lote ? "Lote atualizado." : "Novo lote cadastrado.");
       qc.invalidateQueries();
       onOpenChange(false);

@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { verificarImediato } from "@/lib/whatsapp.functions";
 import { paginaHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -58,6 +60,7 @@ function Cadastrar() {
     return produtos.filter((p) => `${p.nome} ${p.marca} ${p.ean}`.toLowerCase().includes(b)).slice(0, 8);
   }, [busca, produtos]);
 
+  const verificarFn = useServerFn(verificarImediato);
   async function salvar() {
     if (!novo) return;
     const e1 = validarProduto(novo) ?? validarLote(lote, true);
@@ -74,6 +77,7 @@ function Cadastrar() {
         await supabase.from("produtos").delete().eq("id", p.id);
         throw e2;
       }
+      verificarFn().catch(() => {});
       toast.success("Produto e lote cadastrados!");
       qc.invalidateQueries();
       navigate({ to: "/produtos/$id", params: { id: p.id } });

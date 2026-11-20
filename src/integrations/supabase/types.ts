@@ -570,6 +570,7 @@ export type Database = {
           modo: string
           parametros: Json
           produto_nome: string | null
+          proximo_envio_em: string
           read_at: string | null
           responsavel_id: string | null
           responsavel_nome: string | null
@@ -595,6 +596,7 @@ export type Database = {
           modo?: string
           parametros?: Json
           produto_nome?: string | null
+          proximo_envio_em?: string
           read_at?: string | null
           responsavel_id?: string | null
           responsavel_nome?: string | null
@@ -620,6 +622,7 @@ export type Database = {
           modo?: string
           parametros?: Json
           produto_nome?: string | null
+          proximo_envio_em?: string
           read_at?: string | null
           responsavel_id?: string | null
           responsavel_nome?: string | null

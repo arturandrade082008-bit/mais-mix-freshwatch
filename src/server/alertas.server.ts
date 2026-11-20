@@ -8,7 +8,7 @@ import { enviarPendentes, processarEventosPendentes, whatsappConfigurado } from 
 type Admin = SupabaseClient<Database>;
 
 /** Verificação diária: cria alertas por etapa (sem duplicar) e envia pelo WhatsApp. */
-export async function executarVerificacao(admin: Admin, orcamentoMs = 4000) {
+export async function executarVerificacao(admin: Admin, orcamentoMs = 4000, registrarVerificacao = true) {
   const prazo = Date.now() + orcamentoMs;
   const { data: cfg, error: eCfg } = await admin.from("configuracoes").select("*").eq("id", 1).single();
   if (eCfg || !cfg) throw new Error("Configurações não encontradas");
@@ -102,7 +102,7 @@ export async function executarVerificacao(admin: Admin, orcamentoMs = 4000) {
 
   const envio = cfg.whatsapp_ativo ? await enviarPendentes(admin, cfg, prazo) : { enviados: 0, falhas: 0, adiados: 0 };
   await processarEventosPendentes(admin, 20);
-  await admin.from("configuracoes").update({ ultima_verificacao: new Date().toISOString() }).eq("id", 1);
+  if (registrarVerificacao) await admin.from("configuracoes").update({ ultima_verificacao: new Date().toISOString() }).eq("id", 1);
 
   return {
     lotesVerificados: lotes.length,

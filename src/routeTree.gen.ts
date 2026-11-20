@@ -26,6 +26,7 @@ import { Route as AuthenticatedVencidosRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
 import { Route as AuthenticatedProdutosIdRouteImport } from './routes/_authenticated/produtos.$id'
 import { Route as ApiPublicCronVerificarValidadesRouteImport } from './routes/api/public/cron/verificar-validades'
+import { Route as ApiPublicWhatsappMetaRouteImport } from './routes/api/public/whatsapp/meta'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -118,6 +119,11 @@ const ApiPublicCronVerificarValidadesRoute =
     path: '/api/public/cron/verificar-validades',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWhatsappMetaRoute = ApiPublicWhatsappMetaRouteImport.update({
+  id: '/api/public/whatsapp/meta',
+  path: '/api/public/whatsapp/meta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWhatsappWebhookRoute =
   ApiPublicWhatsappWebhookRouteImport.update({
     id: '/api/public/whatsapp/webhook',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
+  '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/produtos': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
+  '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
@@ -182,6 +190,7 @@ export interface FileRoutesById {
   '/_authenticated/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
+  '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/produtos/$id'
     | '/produtos/'
     | '/api/public/cron/verificar-validades'
+    | '/api/public/whatsapp/meta'
     | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/produtos/$id'
     | '/produtos'
     | '/api/public/cron/verificar-validades'
+    | '/api/public/whatsapp/meta'
     | '/api/public/whatsapp/webhook'
   id:
     | '__root__'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/_authenticated/produtos/$id'
     | '/_authenticated/produtos/'
     | '/api/public/cron/verificar-validades'
+    | '/api/public/whatsapp/meta'
     | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -250,6 +262,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ApiPublicCronVerificarValidadesRoute: typeof ApiPublicCronVerificarValidadesRoute
+  ApiPublicWhatsappMetaRoute: typeof ApiPublicWhatsappMetaRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
@@ -374,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCronVerificarValidadesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/whatsapp/meta': {
+      id: '/api/public/whatsapp/meta'
+      path: '/api/public/whatsapp/meta'
+      fullPath: '/api/public/whatsapp/meta'
+      preLoaderRoute: typeof ApiPublicWhatsappMetaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/whatsapp/webhook': {
       id: '/api/public/whatsapp/webhook'
       path: '/api/public/whatsapp/webhook'
@@ -424,6 +444,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ApiPublicCronVerificarValidadesRoute: ApiPublicCronVerificarValidadesRoute,
+  ApiPublicWhatsappMetaRoute: ApiPublicWhatsappMetaRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
