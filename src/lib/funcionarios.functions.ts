@@ -193,3 +193,66 @@ export const entrarComUsuario = createServerFn({ method: "POST" })
     }
     return { ok: true as const, access_token: s.session.access_token, refresh_token: s.session.refresh_token };
   });
+
+async function sha256(texto: string) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Administrador gera um link de uso único (válido por 1 hora) para o funcionário criar nova senha. */
+export const gerarLinkRedefinicao = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    await exigirAdmin(context);
+    const sb = await admin();
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    const token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    await sb.from("senha_redefinicoes").update({ usado_em: new Date().toISOString() }).eq("user_id", data.id).is("usado_em", null);
+    const { error } = await sb.from("senha_redefinicoes").insert({
+      user_id: data.id,
+      token_hash: await sha256(token),
+      expira_em: new Date(Date.now() + 60 * 60_000).toISOString(),
+      criado_por: context.userId,
+    });
+    if (error) throw new Error(error.message);
+    return { token };
+  });
+
+/** Troca a senha com um link gerado pelo administrador (uso único, com validade). */
+export const redefinirComToken = createServerFn({ method: "POST" })
+  .inputValidator((i: unknown) => z.object({ token: z.string().regex(/^[a-f0-9]{64}$/), senha: z.string().min(8).max(72) }).parse(i))
+  .handler(async ({ data }) => {
+    const { problemasSenha } = await import("@/lib/senha");
+    if (problemasSenha(data.senha).length) throw new Error("Senha fraca.");
+    const sb = await admin();
+    const agora = new Date().toISOString();
+    const { data: linha } = await sb
+      .from("senha_redefinicoes")
+      .update({ usado_em: agora })
+      .eq("token_hash", await sha256(data.token))
+      .is("usado_em", null)
+      .gt("expira_em", agora)
+      .select("user_id")
+      .maybeSingle();
+    if (!linha) throw new Error("Link inválido ou expirado. Peça um novo ao administrador.");
+    const { error } = await sb.auth.admin.updateUserById(linha.user_id, { password: data.senha });
+    if (error) throw new Error("Não foi possível alterar a senha.");
+    const { data: p } = await sb.from("profiles").select("usuario").eq("id", linha.user_id).maybeSingle();
+    return { usuario: p?.usuario ?? "" };
+  });
+
+/** Verifica se um link do administrador ainda é válido, sem consumi-lo. */
+export const verificarToken = createServerFn({ method: "POST" })
+  .inputValidator((i: unknown) => z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).parse(i))
+  .handler(async ({ data }) => {
+    const sb = await admin();
+    const { data: linha } = await sb
+      .from("senha_redefinicoes")
+      .select("id")
+      .eq("token_hash", await sha256(data.token))
+      .is("usado_em", null)
+      .gt("expira_em", new Date().toISOString())
+      .maybeSingle();
+    return { valido: !!linha };
+  });

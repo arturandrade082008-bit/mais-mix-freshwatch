@@ -4,7 +4,9 @@ import { toast } from "sonner";
 import { KeyRound, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useServerFn } from "@tanstack/react-start";
+import { SenhaInput } from "@/components/app/SenhaInput";
+import { redefinirComToken, verificarToken } from "@/lib/funcionarios.functions";
 import { Label } from "@/components/ui/label";
 import { problemasSenha } from "@/lib/senha";
 import logo from "@/assets/logo-mais-mix.png";
@@ -30,8 +32,17 @@ function Pagina() {
   const [senha, setSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const trocarToken = useServerFn(redefinirComToken);
+  const checarToken = useServerFn(verificarToken);
 
   useEffect(() => {
+    const t0 = new URLSearchParams(window.location.search).get("token");
+    if (t0) {
+      setToken(t0);
+      checarToken({ data: { token: t0 } }).then((r) => setEstado(r.valido ? "ok" : "invalido")).catch(() => setEstado("invalido"));
+      return;
+    }
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const query = new URLSearchParams(window.location.search);
     if (hash.get("error") || query.get("error")) { setEstado("invalido"); return; }
@@ -44,7 +55,7 @@ function Pagina() {
       setEstado((e) => (e === "verificando" ? (recuperacao && s.session ? "ok" : "invalido") : e));
     }, 1500);
     return () => { data.subscription.unsubscribe(); clearTimeout(t); };
-  }, []);
+  }, [checarToken]);
 
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
@@ -52,6 +63,18 @@ function Pagina() {
     if (p.length) { toast.error("A senha precisa ter " + p.join(", ") + "."); return; }
     if (senha !== confirmar) { toast.error("As senhas não conferem."); return; }
     setCarregando(true);
+    if (token) {
+      try {
+        const r = await trocarToken({ data: { token, senha } });
+        toast.success(`Senha alterada. Entre com o usuário "${r.usuario}" e a nova senha.`);
+        navigate({ to: "/auth", replace: true });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Não foi possível alterar a senha.");
+      } finally {
+        setCarregando(false);
+      }
+      return;
+    }
     const { error } = await supabase.auth.updateUser({ password: senha });
     if (error) {
       setCarregando(false);
@@ -74,7 +97,7 @@ function Pagina() {
         {estado === "invalido" && (
           <div className="space-y-4">
             <h1 className="font-display text-3xl font-bold">Link inválido ou expirado</h1>
-            <p className="text-sm text-muted-foreground">Este link já foi usado ou perdeu a validade. Solicite um novo na tela de login.</p>
+            <p className="text-sm text-muted-foreground">Este link já foi usado ou perdeu a validade. Solicite um novo na tela de login ou ao administrador.</p>
             <Button className="w-full h-11" onClick={() => navigate({ to: "/auth" })}>Ir para o login</Button>
           </div>
         )}
@@ -85,8 +108,8 @@ function Pagina() {
               <h1 className="font-display text-3xl font-bold">Crie uma nova senha</h1>
               <p className="text-sm text-muted-foreground">Mínimo de 8 caracteres, com letra maiúscula, minúscula e número.</p>
             </div>
-            <div className="space-y-2"><Label htmlFor="nova">Nova senha</Label><Input id="nova" type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></div>
-            <div className="space-y-2"><Label htmlFor="conf">Confirmar nova senha</Label><Input id="conf" type="password" autoComplete="new-password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="nova">Nova senha</Label><SenhaInput id="nova" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="conf">Confirmar nova senha</Label><SenhaInput id="conf" autoComplete="new-password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} /></div>
             <Button type="submit" className="w-full h-11" disabled={carregando}>{carregando && <Loader2 className="animate-spin" />} Salvar nova senha</Button>
           </form>
         )}

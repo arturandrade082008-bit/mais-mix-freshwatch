@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { SenhaInput } from "@/components/app/SenhaInput";
 import { Plus, Pencil, KeyRound, Trash2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { funcionariosQuery, meQuery, setoresQuery, erroMsg } from "@/lib/dados";
@@ -9,6 +10,7 @@ import {
   criarFuncionario,
   atualizarFuncionario,
   redefinirSenha,
+  gerarLinkRedefinicao,
   excluirFuncionario,
 } from "@/lib/funcionarios.functions";
 import { paginaHead } from "@/lib/seo";
@@ -65,11 +67,13 @@ function Pagina() {
   const criar = useServerFn(criarFuncionario),
     editar = useServerFn(atualizarFuncionario),
     senhaFn = useServerFn(redefinirSenha),
+    linkFn = useServerFn(gerarLinkRedefinicao),
     excluir = useServerFn(excluirFuncionario);
   const [form, setForm] = useState(vazio),
     [aberto, setAberto] = useState(false),
     [senhaId, setSenhaId] = useState(""),
     [novaSenha, setNovaSenha] = useState(""),
+    [linkGerado, setLinkGerado] = useState(""),
     [remover, setRemover] = useState(""),
     [ocupado, setOcupado] = useState(false),
     [busca, setBusca] = useState("");
@@ -233,9 +237,8 @@ function Pagina() {
                   onChange={(e) => setForm({ ...form, usuario: e.target.value })}
                 />
                 <Label htmlFor="func-senha">Senha inicial</Label>
-                <Input
+                <SenhaInput
                   id="func-senha"
-                  type="password"
                   required
                   minLength={6}
                   value={form.senha}
@@ -304,15 +307,14 @@ function Pagina() {
           </form>
         </DialogContent>
       </Dialog>
-      <Dialog open={!!senhaId} onOpenChange={() => setSenhaId("")}>
+      <Dialog open={!!senhaId} onOpenChange={() => { setSenhaId(""); setLinkGerado(""); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Redefinir senha</DialogTitle>
           </DialogHeader>
           <Label htmlFor="nova-senha">Nova senha</Label>
-          <Input
+          <SenhaInput
             id="nova-senha"
-            type="password"
             value={novaSenha}
             onChange={(e) => setNovaSenha(e.target.value)}
           />
@@ -327,6 +329,35 @@ function Pagina() {
           >
             Salvar senha
           </Button>
+          <div className="border-t pt-3 space-y-2">
+            <p className="text-sm text-muted-foreground">Ou gere um link para o próprio funcionário criar a senha. Vale 1 hora e só pode ser usado uma vez.</p>
+            {linkGerado ? (
+              <div className="space-y-2">
+                <Input readOnly value={linkGerado} onFocus={(e) => e.currentTarget.select()} aria-label="Link de redefinição" />
+                <Button type="button" variant="outline" className="w-full" onClick={() => { void navigator.clipboard?.writeText(linkGerado); toast.success("Link copiado."); }}>Copiar link</Button>
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={ocupado}
+                onClick={async () => {
+                  setOcupado(true);
+                  try {
+                    const r = await linkFn({ data: { id: senhaId } });
+                    setLinkGerado(`${window.location.origin}/reset-password?token=${r.token}`);
+                  } catch (e) {
+                    toast.error(erroMsg(e));
+                  } finally {
+                    setOcupado(false);
+                  }
+                }}
+              >
+                Gerar link de redefinição
+              </Button>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
       <Dialog open={!!remover} onOpenChange={() => setRemover("")}>

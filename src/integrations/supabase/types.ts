@@ -451,6 +451,36 @@ export type Database = {
           },
         ]
       }
+      senha_redefinicoes: {
+        Row: {
+          created_at: string
+          criado_por: string | null
+          expira_em: string
+          id: string
+          token_hash: string
+          usado_em: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          criado_por?: string | null
+          expira_em: string
+          id?: string
+          token_hash: string
+          usado_em?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          criado_por?: string | null
+          expira_em?: string
+          id?: string
+          token_hash?: string
+          usado_em?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       setores: {
         Row: {
           created_at: string

@@ -7,6 +7,7 @@ import { Loader2, LogIn, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SenhaInput } from "@/components/app/SenhaInput";
 import { Label } from "@/components/ui/label";
 import { emailDoUsuario, USUARIO_REGEX } from "@/lib/constants";
 import { criarPrimeiroAdmin, entrarComUsuario, statusInicial } from "@/lib/funcionarios.functions";
@@ -122,7 +123,7 @@ function Login({ onOk }: { onOk: () => void }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="senha">Senha</Label>
-        <Input id="senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <SenhaInput id="senha" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
         <button type="button" onClick={() => setEsqueci(true)} className="text-sm font-medium text-primary hover:underline">
           Esqueci minha senha?
         </button>
@@ -156,7 +157,7 @@ function EsqueciSenha({ onVoltar }: { onVoltar: () => void }) {
       <div className="space-y-5">
         <h2 className="font-display text-3xl font-bold text-foreground">Verifique seu e-mail</h2>
         <p className="text-sm text-muted-foreground">
-          Se este e-mail estiver cadastrado, você receberá em instantes um link para criar uma nova senha. O link vale por tempo limitado e só pode ser usado uma vez.
+          Se este e-mail estiver cadastrado, você receberá em instantes um link para criar uma nova senha. O link vale por tempo limitado e só pode ser usado uma vez. Se não chegar, peça ao administrador um link de redefinição.
         </p>
         <Button variant="outline" className="w-full h-11" onClick={onVoltar}>Voltar ao login</Button>
       </div>
@@ -218,8 +219,8 @@ function PrimeiroAcesso({ onOk }: { onOk: () => void }) {
       <div className="space-y-2"><Label>Usuário de acesso</Label><Input autoCapitalize="none" value={f.usuario} onChange={(e) => setF({ ...f, usuario: e.target.value })} placeholder="ex.: gerente" /></div>
       <div className="space-y-2"><Label>Cargo</Label><Input value={f.cargo} onChange={(e) => setF({ ...f, cargo: e.target.value })} /></div>
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-2"><Label>Senha</Label><Input type="password" value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} /></div>
-        <div className="space-y-2"><Label>Confirmar</Label><Input type="password" value={f.confirmar} onChange={(e) => setF({ ...f, confirmar: e.target.value })} /></div>
+        <div className="space-y-2"><Label>Senha</Label><SenhaInput value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} /></div>
+        <div className="space-y-2"><Label>Confirmar</Label><SenhaInput value={f.confirmar} onChange={(e) => setF({ ...f, confirmar: e.target.value })} /></div>
       </div>
       <Button type="submit" className="w-full h-11" disabled={carregando}>{carregando && <Loader2 className="animate-spin" />} Criar e entrar</Button>
     </form>

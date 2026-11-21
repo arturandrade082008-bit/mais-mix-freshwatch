@@ -36,3 +36,4 @@ use the editor.
 - Gate shared operational SELECT policies with is_active_staff(), using the authenticated identity and protected roles plus active profile, to preserve team visibility without admitting unapproved accounts.
 <!-- AGENT-MEMORY:END -->
 - Resolve username logins server-side (entrarComUsuario) to the profile's real email or the synthetic @maismix.local address, so recovery emails work without exposing emails to the browser.
+- Admin-generated reset links store only a SHA-256 hash in senha_redefinicoes (service-role only, 1h, single use), since staff logins use synthetic emails that cannot receive recovery mail.

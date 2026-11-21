@@ -50,6 +50,13 @@
       "when": 1795221235119,
       "tag": "0006_profiles_email_recuperacao",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795285023103,
+      "tag": "0007_senha_redefinicoes",
+      "breakpoints": true
     }
   ]
 }
