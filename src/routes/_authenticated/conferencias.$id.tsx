@@ -14,6 +14,7 @@ import { PageHeader, Painel } from "@/components/app/ui";
 import { AnaliseResumoView, FotosGrade, StatusConfBadge } from "@/components/app/conferencia";
 import { erroMsg, funcionariosQuery, meQuery } from "@/lib/dados";
 import { ACAO_CONF, conferenciaQuery, conferenciasQuery, enviarFoto, formatarDataHora } from "@/lib/conferencias";
+import { CameraCaptura } from "@/components/app/CameraCaptura";
 import { analisarConferencia, type AnaliseConferencia } from "@/lib/ia.functions";
 import { paginaHead } from "@/lib/seo";
 
@@ -34,7 +35,7 @@ function Pagina() {
   const [obsGestor, setObsGestor] = useState("");
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [comparar, setComparar] = useState("");
-  const camRef = useRef<HTMLInputElement>(null);
+  const [camAberta, setCamAberta] = useState(false);
   const galRef = useRef<HTMLInputElement>(null);
 
   const c = data?.conferencia;
@@ -71,7 +72,6 @@ function Pagina() {
       setEnviando({ feito: i + 1, total: lista.length });
     }
     setEnviando(null);
-    if (camRef.current) camRef.current.value = "";
     if (galRef.current) galRef.current.value = "";
     if (ok) toast.success(`${ok} foto(s) armazenada(s). Economia de ${(economia / 1024 / 1024).toFixed(1)} MB com compressão.`);
     recarregar();
@@ -140,10 +140,10 @@ function Pagina() {
 
       {aberta && (
         <Painel titulo="Fotografar setor" className="mt-4">
-          <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => aoEscolher(e.target.files)} />
-          <input ref={galRef} type="file" accept="image/*" multiple className="hidden" onChange={(e) => aoEscolher(e.target.files)} />
+          <CameraCaptura aberto={camAberta} onFechar={() => setCamAberta(false)} onConfirmar={async (f) => { const dt = new DataTransfer(); dt.items.add(f); await aoEscolher(dt.files); }} />
+          <input ref={galRef} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} onChange={(e) => aoEscolher(e.target.files)} />
           <div className="grid gap-2 sm:grid-cols-2">
-            <Button className="h-14 text-base" disabled={!!enviando} onClick={() => camRef.current?.click()}><Camera /> Tirar foto</Button>
+            <Button className="h-14 text-base" disabled={!!enviando} onClick={() => setCamAberta(true)}><Camera /> Tirar foto</Button>
             <Button variant="outline" className="h-14 text-base" disabled={!!enviando} onClick={() => galRef.current?.click()}><ImagePlus /> Escolher várias fotos</Button>
           </div>
           {enviando && (
