@@ -152,7 +152,7 @@ export const analisarConferencia = createServerFn({ method: "POST" })
       user_id: context.userId,
       user_nome: perfil?.nome_completo ?? "",
       acao: "analise_ia",
-      detalhes: `Atenção ${analise.nivel_atencao}: ${analise.resumo}`.slice(0, 500),
+      detalhes: `Atenção ${{ baixo: "baixa", medio: "média", alto: "alta" }[analise.nivel_atencao]}: ${analise.resumo}`.slice(0, 500),
     });
     return analise;
   });
