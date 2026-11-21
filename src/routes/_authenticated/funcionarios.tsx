@@ -51,6 +51,7 @@ const vazio = {
   nome_completo: "",
   usuario: "",
   senha: "",
+  email: "",
   cargo: "",
   setor_id: "todos",
   papel: "funcionario" as Papel,
@@ -92,6 +93,7 @@ function Pagina() {
       setor_id: form.setor_id === "todos" ? null : form.setor_id,
       cargo: form.cargo || null,
       papel: form.papel,
+      email: form.email.trim() || null,
     };
     return acao(
       () =>
@@ -164,6 +166,7 @@ function Pagina() {
                               ...vazio,
                               ...r,
                               cargo: r.cargo ?? "",
+                              email: r.email ?? "",
                               setor_id: r.setor_id ?? "todos",
                             });
                             setAberto(true);
@@ -240,6 +243,15 @@ function Pagina() {
                 />
               </>
             )}
+            <Label htmlFor="func-email">E-mail (para recuperar a senha)</Label>
+            <Input
+              id="func-email"
+              type="email"
+              autoCapitalize="none"
+              placeholder="opcional"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
             <Label htmlFor="func-cargo">Cargo</Label>
             <Input
               id="func-cargo"

@@ -23,6 +23,23 @@ export const statusInicial = createServerFn({ method: "GET" }).handler(async () 
   return { precisaAdmin: (count ?? 0) === 0 };
 });
 
+const emailOpcional = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254)
+  .transform((v) => (v === "" ? null : v))
+  .pipe(z.string().email("E-mail inválido").nullable())
+  .nullable()
+  .optional()
+  .transform((v) => v ?? null);
+
+async function emailEmUso(sb: any, email: string | null, excetoId?: string) {
+  if (!email) return;
+  const { data } = await sb.from("profiles").select("id").ilike("email", email).maybeSingle();
+  if (data && data.id !== excetoId) throw new Error("Este e-mail já está cadastrado para outro funcionário.");
+}
+
 const novoSchema = z.object({
   nome_completo: z.string().trim().min(3, "Informe o nome completo").max(120),
   usuario: z.string().trim().toLowerCase().regex(USUARIO_REGEX, "Usuário: 3 a 30 letras minúsculas, números, ponto, hífen ou _"),
@@ -30,14 +47,16 @@ const novoSchema = z.object({
   setor_id: z.string().uuid().nullable(),
   cargo: z.string().trim().max(80).nullable(),
   papel: papelSchema,
+  email: emailOpcional,
 });
 
 const criarUsuario = createServerOnlyFn(async (dados: z.infer<typeof novoSchema>) => {
   const sb = await admin();
   const { data: existe } = await sb.from("profiles").select("id").eq("usuario", dados.usuario).maybeSingle();
   if (existe) throw new Error("Este usuário de acesso já existe.");
+  await emailEmUso(sb, dados.email);
   const { data: criado, error } = await sb.auth.admin.createUser({
-    email: emailDoUsuario(dados.usuario),
+    email: dados.email ?? emailDoUsuario(dados.usuario),
     password: dados.senha,
     email_confirm: true,
     user_metadata: { nome: dados.nome_completo, usuario: dados.usuario },
@@ -50,6 +69,7 @@ const criarUsuario = createServerOnlyFn(async (dados: z.infer<typeof novoSchema>
     usuario: dados.usuario,
     setor_id: dados.setor_id,
     cargo: dados.cargo,
+    email: dados.email,
   });
   if (e1) {
     await sb.auth.admin.deleteUser(id);
@@ -87,6 +107,7 @@ const edicaoSchema = z.object({
   cargo: z.string().trim().max(80).nullable(),
   papel: papelSchema,
   ativo: z.boolean(),
+  email: emailOpcional,
 });
 
 export const atualizarFuncionario = createServerFn({ method: "POST" })
@@ -98,9 +119,19 @@ export const atualizarFuncionario = createServerFn({ method: "POST" })
       throw new Error("Você não pode remover seu próprio acesso de administrador.");
     }
     const sb = await admin();
+    await emailEmUso(sb, data.email, data.id);
+    const { data: atual } = await sb.from("profiles").select("usuario,email").eq("id", data.id).single();
+    if (!atual) throw new Error("Funcionário não encontrado.");
+    if ((atual.email ?? null) !== data.email) {
+      const { error: eAuth } = await sb.auth.admin.updateUserById(data.id, {
+        email: data.email ?? emailDoUsuario(atual.usuario),
+        email_confirm: true,
+      });
+      if (eAuth) throw new Error("Não foi possível salvar o e-mail: " + eAuth.message);
+    }
     const { error } = await sb
       .from("profiles")
-      .update({ nome_completo: data.nome_completo, setor_id: data.setor_id, cargo: data.cargo, ativo: data.ativo, updated_at: new Date().toISOString() })
+      .update({ email: data.email, nome_completo: data.nome_completo, setor_id: data.setor_id, cargo: data.cargo, ativo: data.ativo, updated_at: new Date().toISOString() })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     await sb.from("user_roles").delete().eq("user_id", data.id);
@@ -132,4 +163,33 @@ export const excluirFuncionario = createServerFn({ method: "POST" })
     const { error } = await sb.auth.admin.deleteUser(data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/** Login por usuário: descobre no servidor o e-mail de acesso, sem expô-lo ao navegador. */
+export const entrarComUsuario = createServerFn({ method: "POST" })
+  .inputValidator((i: unknown) =>
+    z.object({ usuario: z.string().trim().toLowerCase().min(1).max(60), senha: z.string().min(1).max(72) }).parse(i),
+  )
+  .handler(async ({ data }) => {
+    const sb = await admin();
+    const { data: p } = await sb.from("profiles").select("email").eq("usuario", data.usuario).maybeSingle();
+    const email = p?.email ?? emailDoUsuario(data.usuario);
+    const { createClient } = await import("@supabase/supabase-js");
+    const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+    const pub = createClient(process.env["SUPABASE_URL"]!, key, {
+      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => {
+          const h = new Headers(init?.headers);
+          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+          h.set("apikey", key);
+          return fetch(input, { ...init, headers: h });
+        },
+      },
+    });
+    const { data: s, error } = await pub.auth.signInWithPassword({ email, password: data.senha });
+    if (error || !s.session) {
+      return { ok: false as const, banido: /banned/i.test(error?.message ?? "") };
+    }
+    return { ok: true as const, access_token: s.session.access_token, refresh_token: s.session.refresh_token };
   });

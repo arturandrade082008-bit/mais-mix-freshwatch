@@ -319,6 +319,7 @@ export type Database = {
           ativo: boolean
           cargo: string | null
           created_at: string
+          email: string | null
           id: string
           nome_completo: string
           setor_id: string | null
@@ -329,6 +330,7 @@ export type Database = {
           ativo?: boolean
           cargo?: string | null
           created_at?: string
+          email?: string | null
           id: string
           nome_completo: string
           setor_id?: string | null
@@ -339,6 +341,7 @@ export type Database = {
           ativo?: boolean
           cargo?: string | null
           created_at?: string
+          email?: string | null
           id?: string
           nome_completo?: string
           setor_id?: string | null

@@ -35,3 +35,4 @@ use the editor.
 - Use shared typed management queries and record tables for activity, loss, alert and report views, so filters and exports reflect the same persisted rows.
 - Gate shared operational SELECT policies with is_active_staff(), using the authenticated identity and protected roles plus active profile, to preserve team visibility without admitting unapproved accounts.
 <!-- AGENT-MEMORY:END -->
+- Resolve username logins server-side (entrarComUsuario) to the profile's real email or the synthetic @maismix.local address, so recovery emails work without exposing emails to the browser.

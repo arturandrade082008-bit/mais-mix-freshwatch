@@ -43,6 +43,13 @@
       "when": 1795175937596,
       "tag": "0005_whatsapp_retry_backoff",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795221235119,
+      "tag": "0006_profiles_email_recuperacao",
+      "breakpoints": true
     }
   ]
 }

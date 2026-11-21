@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { emailDoUsuario, USUARIO_REGEX } from "@/lib/constants";
-import { criarPrimeiroAdmin, statusInicial } from "@/lib/funcionarios.functions";
+import { criarPrimeiroAdmin, entrarComUsuario, statusInicial } from "@/lib/funcionarios.functions";
 import { erroMsg } from "@/lib/dados";
 import logo from "@/assets/logo-mais-mix.png";
 
@@ -81,6 +81,8 @@ function AuthPage() {
 }
 
 function Login({ onOk }: { onOk: () => void }) {
+  const entrarFn = useServerFn(entrarComUsuario);
+  const [esqueci, setEsqueci] = useState(false);
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [carregando, setCarregando] = useState(false);
@@ -90,14 +92,23 @@ function Login({ onOk }: { onOk: () => void }) {
     const u = usuario.trim().toLowerCase();
     if (!u || !senha) { toast.error("Informe usuário e senha."); return; }
     setCarregando(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: emailDoUsuario(u), password: senha });
-    setCarregando(false);
-    if (error) {
-      const banido = /banned/i.test(error.message);
-      { toast.error(banido ? "Este usuário está desativado. Procure o administrador." : "Usuário ou senha incorretos."); return; }
+    try {
+      const r = await entrarFn({ data: { usuario: u, senha } });
+      if (!r.ok) {
+        toast.error(r.banido ? "Este usuário está desativado. Procure o administrador." : "Usuário ou senha incorretos.");
+        return;
+      }
+      const { error } = await supabase.auth.setSession({ access_token: r.access_token, refresh_token: r.refresh_token });
+      if (error) throw error;
+      onOk();
+    } catch (err) {
+      toast.error(erroMsg(err));
+    } finally {
+      setCarregando(false);
     }
-    onOk();
   }
+
+  if (esqueci) return <EsqueciSenha onVoltar={() => setEsqueci(false)} />;
 
   return (
     <form onSubmit={entrar} className="space-y-5">
@@ -112,11 +123,60 @@ function Login({ onOk }: { onOk: () => void }) {
       <div className="space-y-2">
         <Label htmlFor="senha">Senha</Label>
         <Input id="senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <button type="button" onClick={() => setEsqueci(true)} className="text-sm font-medium text-primary hover:underline">
+          Esqueci minha senha?
+        </button>
       </div>
       <Button type="submit" className="w-full h-11 text-base" disabled={carregando}>
         {carregando ? <Loader2 className="animate-spin" /> : <LogIn />} Entrar
       </Button>
-      <p className="text-xs text-center text-muted-foreground">Esqueceu a senha? Peça ao administrador para redefini-la.</p>
+    </form>
+  );
+}
+
+function EsqueciSenha({ onVoltar }: { onVoltar: () => void }) {
+  const [email, setEmail] = useState("");
+  const [enviado, setEnviado] = useState(false);
+  const [carregando, setCarregando] = useState(false);
+
+  async function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    const v = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast.error("Informe um e-mail válido."); return; }
+    setCarregando(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(v, { redirectTo: `${window.location.origin}/reset-password` });
+    setCarregando(false);
+    if (error && /rate|limit|429/i.test(error.message)) { toast.error("Muitas tentativas. Aguarde alguns minutos e tente de novo."); return; }
+    // Mesma resposta para e-mails cadastrados ou não.
+    setEnviado(true);
+  }
+
+  if (enviado) {
+    return (
+      <div className="space-y-5">
+        <h2 className="font-display text-3xl font-bold text-foreground">Verifique seu e-mail</h2>
+        <p className="text-sm text-muted-foreground">
+          Se este e-mail estiver cadastrado, você receberá em instantes um link para criar uma nova senha. O link vale por tempo limitado e só pode ser usado uma vez.
+        </p>
+        <Button variant="outline" className="w-full h-11" onClick={onVoltar}>Voltar ao login</Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={enviar} className="space-y-5">
+      <div>
+        <h2 className="font-display text-3xl font-bold text-foreground">Recuperar senha</h2>
+        <p className="text-sm text-muted-foreground">Informe o e-mail cadastrado na sua conta.</p>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="email-rec">E-mail</Label>
+        <Input id="email-rec" type="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </div>
+      <Button type="submit" className="w-full h-11 text-base" disabled={carregando}>
+        {carregando && <Loader2 className="animate-spin" />} Enviar link de recuperação
+      </Button>
+      <button type="button" onClick={onVoltar} className="w-full text-sm text-muted-foreground hover:underline">Voltar ao login</button>
     </form>
   );
 }
