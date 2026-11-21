@@ -3,8 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import {
   AlertTriangle, BarChart3, Bell, CalendarClock, ClipboardList, History, Home, LogOut, MessageCircle,
-  Package, PackagePlus, Settings, Trash2, Users,
+  Package, PackagePlus, Settings, Trash2, Users, Camera, ShieldCheck, Sparkles,
 } from "lucide-react";
+import { avisosQuery } from "@/lib/conferencias";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar,
@@ -24,6 +25,9 @@ const ITENS: Item[] = [
   { to: "/proximos", label: "Próximos do vencimento", icon: CalendarClock },
   { to: "/vencidos", label: "Produtos vencidos", icon: AlertTriangle },
   { to: "/perdas", label: "Controle de perdas", icon: Trash2 },
+  { to: "/conferencias", label: "Comprovação de Conferência", icon: Camera },
+  { to: "/auditoria", label: "Auditoria de Conferências", icon: ShieldCheck, gestor: true },
+  { to: "/previsao", label: "Previsão de Perdas IA", icon: Sparkles, gestor: true },
   { to: "/historico", label: "Histórico de atividades", icon: History, gestor: true },
   { to: "/notificacoes", label: "Notificações", icon: Bell },
   { to: "/relatorios", label: "Relatórios", icon: BarChart3, gestor: true },
@@ -36,6 +40,8 @@ function Menu() {
   const { data: me } = useQuery(meQuery);
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { setOpenMobile } = useSidebar();
+  const { data: avisos = [] } = useQuery(avisosQuery(me?.id));
+  const naoLidos = avisos.filter((a) => !a.lida).length;
   const itens = ITENS.filter((i) => (!i.gestor || me?.isGestor) && (!i.admin || me?.isAdmin));
   return (
     <SidebarMenu>
@@ -47,6 +53,7 @@ function Menu() {
               <Link to={i.to} onClick={() => setOpenMobile(false)}>
                 <i.icon />
                 <span>{i.label}</span>
+                {i.to === "/conferencias" && naoLidos > 0 && <span className="ml-auto rounded-full bg-alerta px-1.5 text-xs font-bold text-alerta-foreground">{naoLidos}</span>}
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

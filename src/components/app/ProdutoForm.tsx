@@ -18,6 +18,7 @@ export interface ProdutoFormDados {
   unidade_medida: string;
   setor_id: string;
   observacoes: string;
+  custo_unitario?: string;
 }
 
 export const produtoVazio: ProdutoFormDados = { nome: "", marca: "", categoria: "", ean: "", unidade_medida: "un", setor_id: "", observacoes: "" };
@@ -28,6 +29,8 @@ export function validarProduto(f: ProdutoFormDados): string | null {
   if (!f.categoria.trim()) return "Informe a categoria.";
   if (!/^[0-9]{3,14}$/.test(f.ean.trim())) return "Código de barras inválido (somente números, até 14 dígitos).";
   if (!f.setor_id) return "Selecione o setor.";
+  const c = (f.custo_unitario ?? "").replace(",", ".").trim();
+  if (c && (!/^\d+(\.\d{1,2})?$/.test(c) || Number(c) > 1_000_000)) return "Custo unitário inválido (ex.: 4,90).";
   return null;
 }
 
@@ -40,6 +43,7 @@ export function produtoParaBanco(f: ProdutoFormDados) {
     unidade_medida: f.unidade_medida,
     setor_id: f.setor_id,
     observacoes: f.observacoes.trim() || null,
+    custo_unitario: (f.custo_unitario ?? "").trim() ? Number((f.custo_unitario ?? "").replace(",", ".")) : null,
   };
 }
 
@@ -80,6 +84,10 @@ export function ProdutoCampos({ f, setF, eanBloqueado }: { f: ProdutoFormDados; 
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>{UNIDADES.map((u) => <SelectItem key={u.v} value={u.v}>{u.l}</SelectItem>)}</SelectContent>
         </Select>
+      </div>
+      <div className="space-y-1.5">
+        <Label>Custo unitário (R$)</Label>
+        <Input inputMode="decimal" value={f.custo_unitario ?? ""} onChange={(e) => setF({ ...f, custo_unitario: e.target.value.replace(/[^0-9.,]/g, "") })} placeholder="Opcional – usado no valor das perdas" />
       </div>
       <div className="space-y-1.5 sm:col-span-2">
         <Label>Observações</Label>

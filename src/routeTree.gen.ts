@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAuditoriaRouteImport } from './routes/_authenticated/auditoria'
 import { Route as AuthenticatedCadastrarRouteImport } from './routes/_authenticated/cadastrar'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
 import { Route as AuthenticatedFuncionariosRouteImport } from './routes/_authenticated/funcionarios'
@@ -20,10 +21,13 @@ import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authentica
 import { Route as AuthenticatedNotificacoesRouteImport } from './routes/_authenticated/notificacoes'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPerdasRouteImport } from './routes/_authenticated/perdas'
+import { Route as AuthenticatedPrevisaoRouteImport } from './routes/_authenticated/previsao'
 import { Route as AuthenticatedProximosRouteImport } from './routes/_authenticated/proximos'
 import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
 import { Route as AuthenticatedResponsaveisRouteImport } from './routes/_authenticated/responsaveis'
 import { Route as AuthenticatedVencidosRouteImport } from './routes/_authenticated/vencidos'
+import { Route as AuthenticatedConferenciasIndexRouteImport } from './routes/_authenticated/conferencias.index'
+import { Route as AuthenticatedConferenciasIdRouteImport } from './routes/_authenticated/conferencias.$id'
 import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
 import { Route as AuthenticatedProdutosIdRouteImport } from './routes/_authenticated/produtos.$id'
 import { Route as ApiPublicCronVerificarValidadesRouteImport } from './routes/api/public/cron/verificar-validades'
@@ -48,6 +52,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAuditoriaRoute = AuthenticatedAuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCadastrarRoute = AuthenticatedCadastrarRouteImport.update({
   id: '/cadastrar',
@@ -87,6 +96,11 @@ const AuthenticatedPerdasRoute = AuthenticatedPerdasRouteImport.update({
   path: '/perdas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPrevisaoRoute = AuthenticatedPrevisaoRouteImport.update({
+  id: '/previsao',
+  path: '/previsao',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProximosRoute = AuthenticatedProximosRouteImport.update({
   id: '/proximos',
   path: '/proximos',
@@ -108,6 +122,18 @@ const AuthenticatedVencidosRoute = AuthenticatedVencidosRouteImport.update({
   path: '/vencidos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedConferenciasIndexRoute =
+  AuthenticatedConferenciasIndexRouteImport.update({
+    id: '/conferencias/',
+    path: '/conferencias/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedConferenciasIdRoute =
+  AuthenticatedConferenciasIdRouteImport.update({
+    id: '/conferencias/$id',
+    path: '/conferencias/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProdutosIndexRoute =
   AuthenticatedProdutosIndexRouteImport.update({
     id: '/produtos/',
@@ -141,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/auditoria': typeof AuthenticatedAuditoriaRoute
   '/cadastrar': typeof AuthenticatedCadastrarRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/funcionarios': typeof AuthenticatedFuncionariosRoute
@@ -148,11 +175,14 @@ export interface FileRoutesByFullPath {
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/perdas': typeof AuthenticatedPerdasRoute
+  '/previsao': typeof AuthenticatedPrevisaoRoute
   '/proximos': typeof AuthenticatedProximosRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/responsaveis': typeof AuthenticatedResponsaveisRoute
   '/vencidos': typeof AuthenticatedVencidosRoute
+  '/conferencias/$id': typeof AuthenticatedConferenciasIdRoute
   '/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/conferencias/': typeof AuthenticatedConferenciasIndexRoute
   '/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
@@ -162,6 +192,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/auditoria': typeof AuthenticatedAuditoriaRoute
   '/cadastrar': typeof AuthenticatedCadastrarRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/funcionarios': typeof AuthenticatedFuncionariosRoute
@@ -169,11 +200,14 @@ export interface FileRoutesByTo {
   '/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/perdas': typeof AuthenticatedPerdasRoute
+  '/previsao': typeof AuthenticatedPrevisaoRoute
   '/proximos': typeof AuthenticatedProximosRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/responsaveis': typeof AuthenticatedResponsaveisRoute
   '/vencidos': typeof AuthenticatedVencidosRoute
+  '/conferencias/$id': typeof AuthenticatedConferenciasIdRoute
   '/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/conferencias': typeof AuthenticatedConferenciasIndexRoute
   '/produtos': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
@@ -185,6 +219,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/auditoria': typeof AuthenticatedAuditoriaRoute
   '/_authenticated/cadastrar': typeof AuthenticatedCadastrarRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/_authenticated/funcionarios': typeof AuthenticatedFuncionariosRoute
@@ -192,11 +227,14 @@ export interface FileRoutesById {
   '/_authenticated/notificacoes': typeof AuthenticatedNotificacoesRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/perdas': typeof AuthenticatedPerdasRoute
+  '/_authenticated/previsao': typeof AuthenticatedPrevisaoRoute
   '/_authenticated/proximos': typeof AuthenticatedProximosRoute
   '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
   '/_authenticated/responsaveis': typeof AuthenticatedResponsaveisRoute
   '/_authenticated/vencidos': typeof AuthenticatedVencidosRoute
+  '/_authenticated/conferencias/$id': typeof AuthenticatedConferenciasIdRoute
   '/_authenticated/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/_authenticated/conferencias/': typeof AuthenticatedConferenciasIndexRoute
   '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
@@ -208,6 +246,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/auditoria'
     | '/cadastrar'
     | '/configuracoes'
     | '/funcionarios'
@@ -215,11 +254,14 @@ export interface FileRouteTypes {
     | '/notificacoes'
     | '/painel'
     | '/perdas'
+    | '/previsao'
     | '/proximos'
     | '/relatorios'
     | '/responsaveis'
     | '/vencidos'
+    | '/conferencias/$id'
     | '/produtos/$id'
+    | '/conferencias/'
     | '/produtos/'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/meta'
@@ -229,6 +271,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/auditoria'
     | '/cadastrar'
     | '/configuracoes'
     | '/funcionarios'
@@ -236,11 +279,14 @@ export interface FileRouteTypes {
     | '/notificacoes'
     | '/painel'
     | '/perdas'
+    | '/previsao'
     | '/proximos'
     | '/relatorios'
     | '/responsaveis'
     | '/vencidos'
+    | '/conferencias/$id'
     | '/produtos/$id'
+    | '/conferencias'
     | '/produtos'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/meta'
@@ -251,6 +297,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/auditoria'
     | '/_authenticated/cadastrar'
     | '/_authenticated/configuracoes'
     | '/_authenticated/funcionarios'
@@ -258,11 +305,14 @@ export interface FileRouteTypes {
     | '/_authenticated/notificacoes'
     | '/_authenticated/painel'
     | '/_authenticated/perdas'
+    | '/_authenticated/previsao'
     | '/_authenticated/proximos'
     | '/_authenticated/relatorios'
     | '/_authenticated/responsaveis'
     | '/_authenticated/vencidos'
+    | '/_authenticated/conferencias/$id'
     | '/_authenticated/produtos/$id'
+    | '/_authenticated/conferencias/'
     | '/_authenticated/produtos/'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/meta'
@@ -308,6 +358,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/auditoria': {
+      id: '/_authenticated/auditoria'
+      path: '/auditoria'
+      fullPath: '/auditoria'
+      preLoaderRoute: typeof AuthenticatedAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/cadastrar': {
       id: '/_authenticated/cadastrar'
@@ -358,6 +415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerdasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/previsao': {
+      id: '/_authenticated/previsao'
+      path: '/previsao'
+      fullPath: '/previsao'
+      preLoaderRoute: typeof AuthenticatedPrevisaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/proximos': {
       id: '/_authenticated/proximos'
       path: '/proximos'
@@ -384,6 +448,20 @@ declare module '@tanstack/react-router' {
       path: '/vencidos'
       fullPath: '/vencidos'
       preLoaderRoute: typeof AuthenticatedVencidosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/conferencias/': {
+      id: '/_authenticated/conferencias/'
+      path: '/conferencias'
+      fullPath: '/conferencias/'
+      preLoaderRoute: typeof AuthenticatedConferenciasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/conferencias/$id': {
+      id: '/_authenticated/conferencias/$id'
+      path: '/conferencias/$id'
+      fullPath: '/conferencias/$id'
+      preLoaderRoute: typeof AuthenticatedConferenciasIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/produtos/': {
@@ -425,6 +503,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAuditoriaRoute: typeof AuthenticatedAuditoriaRoute
   AuthenticatedCadastrarRoute: typeof AuthenticatedCadastrarRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
   AuthenticatedFuncionariosRoute: typeof AuthenticatedFuncionariosRoute
@@ -432,15 +511,19 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNotificacoesRoute: typeof AuthenticatedNotificacoesRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedPerdasRoute: typeof AuthenticatedPerdasRoute
+  AuthenticatedPrevisaoRoute: typeof AuthenticatedPrevisaoRoute
   AuthenticatedProximosRoute: typeof AuthenticatedProximosRoute
   AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
   AuthenticatedResponsaveisRoute: typeof AuthenticatedResponsaveisRoute
   AuthenticatedVencidosRoute: typeof AuthenticatedVencidosRoute
+  AuthenticatedConferenciasIdRoute: typeof AuthenticatedConferenciasIdRoute
   AuthenticatedProdutosIdRoute: typeof AuthenticatedProdutosIdRoute
+  AuthenticatedConferenciasIndexRoute: typeof AuthenticatedConferenciasIndexRoute
   AuthenticatedProdutosIndexRoute: typeof AuthenticatedProdutosIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAuditoriaRoute: AuthenticatedAuditoriaRoute,
   AuthenticatedCadastrarRoute: AuthenticatedCadastrarRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
   AuthenticatedFuncionariosRoute: AuthenticatedFuncionariosRoute,
@@ -448,11 +531,14 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNotificacoesRoute: AuthenticatedNotificacoesRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedPerdasRoute: AuthenticatedPerdasRoute,
+  AuthenticatedPrevisaoRoute: AuthenticatedPrevisaoRoute,
   AuthenticatedProximosRoute: AuthenticatedProximosRoute,
   AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
   AuthenticatedResponsaveisRoute: AuthenticatedResponsaveisRoute,
   AuthenticatedVencidosRoute: AuthenticatedVencidosRoute,
+  AuthenticatedConferenciasIdRoute: AuthenticatedConferenciasIdRoute,
   AuthenticatedProdutosIdRoute: AuthenticatedProdutosIdRoute,
+  AuthenticatedConferenciasIndexRoute: AuthenticatedConferenciasIndexRoute,
   AuthenticatedProdutosIndexRoute: AuthenticatedProdutosIndexRoute,
 }
 

@@ -113,7 +113,7 @@ function Ficha() {
           <>
             <Button onClick={() => setLoteAberto(true)}><Plus /> Novo lote</Button>
             {podeEditarProduto && (
-              <Button variant="outline" onClick={() => setEditando({ nome: p.nome, marca: p.marca, categoria: p.categoria, ean: p.ean, unidade_medida: p.unidade_medida, setor_id: p.setor_id, observacoes: p.observacoes ?? "" })}>
+              <Button variant="outline" onClick={async () => { const { data: c } = await supabase.from("produtos").select("custo_unitario").eq("id", p.id).maybeSingle(); setEditando({ nome: p.nome, marca: p.marca, categoria: p.categoria, ean: p.ean, unidade_medida: p.unidade_medida, setor_id: p.setor_id, observacoes: p.observacoes ?? "", custo_unitario: c?.custo_unitario != null ? String(c.custo_unitario).replace(".", ",") : "" }); }}>
                 <Pencil /> Editar produto
               </Button>
             )}

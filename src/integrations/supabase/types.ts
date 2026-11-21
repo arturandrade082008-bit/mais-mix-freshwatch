@@ -128,6 +128,176 @@ export type Database = {
         }
         Relationships: []
       }
+      conferencia_eventos: {
+        Row: {
+          acao: string
+          conferencia_id: string
+          created_at: string
+          detalhes: string | null
+          id: string
+          user_id: string | null
+          user_nome: string
+        }
+        Insert: {
+          acao: string
+          conferencia_id: string
+          created_at?: string
+          detalhes?: string | null
+          id?: string
+          user_id?: string | null
+          user_nome?: string
+        }
+        Update: {
+          acao?: string
+          conferencia_id?: string
+          created_at?: string
+          detalhes?: string | null
+          id?: string
+          user_id?: string | null
+          user_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conferencia_eventos_conferencia_id_fkey"
+            columns: ["conferencia_id"]
+            isOneToOne: false
+            referencedRelation: "conferencias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conferencia_fotos: {
+        Row: {
+          altura: number | null
+          conferencia_id: string
+          created_at: string
+          ia_analise: Json | null
+          id: string
+          largura: number | null
+          storage_path: string
+          tamanho_bytes: number | null
+          user_id: string
+        }
+        Insert: {
+          altura?: number | null
+          conferencia_id: string
+          created_at?: string
+          ia_analise?: Json | null
+          id?: string
+          largura?: number | null
+          storage_path: string
+          tamanho_bytes?: number | null
+          user_id?: string
+        }
+        Update: {
+          altura?: number | null
+          conferencia_id?: string
+          created_at?: string
+          ia_analise?: Json | null
+          id?: string
+          largura?: number | null
+          storage_path?: string
+          tamanho_bytes?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conferencia_fotos_conferencia_id_fkey"
+            columns: ["conferencia_id"]
+            isOneToOne: false
+            referencedRelation: "conferencias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conferencias: {
+        Row: {
+          created_at: string
+          finalizada_em: string | null
+          ia_analisada_em: string | null
+          ia_resumo: Json | null
+          id: string
+          iniciada_em: string | null
+          observacao_gestor: string | null
+          observacoes: string | null
+          origem_id: string | null
+          revisado_em: string | null
+          revisado_por: string | null
+          revisado_por_nome: string | null
+          setor_id: string
+          setor_nome: string
+          solicitada_por: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          user_nome: string
+        }
+        Insert: {
+          created_at?: string
+          finalizada_em?: string | null
+          ia_analisada_em?: string | null
+          ia_resumo?: Json | null
+          id?: string
+          iniciada_em?: string | null
+          observacao_gestor?: string | null
+          observacoes?: string | null
+          origem_id?: string | null
+          revisado_em?: string | null
+          revisado_por?: string | null
+          revisado_por_nome?: string | null
+          setor_id: string
+          setor_nome?: string
+          solicitada_por?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          user_nome?: string
+        }
+        Update: {
+          created_at?: string
+          finalizada_em?: string | null
+          ia_analisada_em?: string | null
+          ia_resumo?: Json | null
+          id?: string
+          iniciada_em?: string | null
+          observacao_gestor?: string | null
+          observacoes?: string | null
+          origem_id?: string | null
+          revisado_em?: string | null
+          revisado_por?: string | null
+          revisado_por_nome?: string | null
+          setor_id?: string
+          setor_nome?: string
+          solicitada_por?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          user_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conferencias_origem_id_fkey"
+            columns: ["origem_id"]
+            isOneToOne: false
+            referencedRelation: "conferencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conferencias_setor_id_fkey"
+            columns: ["setor_id"]
+            isOneToOne: false
+            referencedRelation: "setores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conferencias_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracoes: {
         Row: {
           alertar_vencidos: boolean
@@ -244,11 +414,50 @@ export type Database = {
           },
         ]
       }
+      notificacoes_internas: {
+        Row: {
+          conferencia_id: string | null
+          created_at: string
+          id: string
+          lida: boolean
+          mensagem: string
+          titulo: string
+          user_id: string
+        }
+        Insert: {
+          conferencia_id?: string | null
+          created_at?: string
+          id?: string
+          lida?: boolean
+          mensagem: string
+          titulo: string
+          user_id: string
+        }
+        Update: {
+          conferencia_id?: string | null
+          created_at?: string
+          id?: string
+          lida?: boolean
+          mensagem?: string
+          titulo?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacoes_internas_conferencia_id_fkey"
+            columns: ["conferencia_id"]
+            isOneToOne: false
+            referencedRelation: "conferencias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       produtos: {
         Row: {
           categoria: string
           created_at: string
           created_by: string | null
+          custo_unitario: number | null
           demo: boolean
           ean: string
           id: string
@@ -264,6 +473,7 @@ export type Database = {
           categoria: string
           created_at?: string
           created_by?: string | null
+          custo_unitario?: number | null
           demo?: boolean
           ean: string
           id?: string
@@ -279,6 +489,7 @@ export type Database = {
           categoria?: string
           created_at?: string
           created_by?: string | null
+          custo_unitario?: number | null
           demo?: boolean
           ean?: string
           id?: string
@@ -874,6 +1085,10 @@ export type Database = {
     }
     Functions: {
       _ator_nome: { Args: never; Returns: string }
+      _conf_evento: {
+        Args: { p_acao: string; p_conf: string; p_det: string }
+        Returns: undefined
+      }
       _log: {
         Args: {
           p_acao: string
@@ -899,7 +1114,15 @@ export type Database = {
         Args: { p_lote: Json; p_produto: Json }
         Returns: string
       }
+      comentar_conferencia: {
+        Args: { p_id: string; p_obs: string }
+        Returns: undefined
+      }
       dashboard_resumo: { Args: { p_setor?: string }; Returns: Json }
+      finalizar_conferencia: {
+        Args: { p_id: string; p_obs: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -908,9 +1131,26 @@ export type Database = {
         Returns: boolean
       }
       hoje_sp: { Args: never; Returns: string }
+      iniciar_conferencia: {
+        Args: { p_pendente?: string; p_setor: string }
+        Returns: string
+      }
       is_active_staff: { Args: never; Returns: boolean }
       is_gestor: { Args: { _user_id: string }; Returns: boolean }
       pode_editar_lote: { Args: { _created_by: string }; Returns: boolean }
+      revisar_conferencia: {
+        Args: { p_decisao: string; p_id: string; p_obs: string }
+        Returns: undefined
+      }
+      solicitar_conferencia: {
+        Args: {
+          p_funcionario: string
+          p_obs: string
+          p_origem?: string
+          p_setor: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "gerencia" | "funcionario"
