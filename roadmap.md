@@ -18,3 +18,8 @@
 - [ ] Validar relatórios com usuário real — cadastro e histórico manual validados; relatórios aguardam revisão específica.
 - [x] WhatsApp comum por envio manual; Business apenas para automação opcional.
 - [x] Usar o logo oficial enviado pelo usuário (limpar ícone sobreposto)
+- [x] Comprovação de Conferência por foto (câmera, várias fotos, compressão, armazenamento privado, comparação).
+- [x] Análise de fotos com IA (sem inventar datas; decisão humana).
+- [x] Previsão de Perdas IA (perdas confirmadas × estimativas, aviso de baixa confiança, recomendações).
+- [x] Auditoria de conferências (aprovar, pedir correção, solicitar nova, observações, histórico, avisos internos).
+- [ ] Cadastrar o custo unitário dos produtos para a previsão mostrar valores em R$ — depende do mercado.

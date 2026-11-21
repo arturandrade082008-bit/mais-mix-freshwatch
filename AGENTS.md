@@ -37,3 +37,6 @@ use the editor.
 <!-- AGENT-MEMORY:END -->
 - Resolve username logins server-side (entrarComUsuario) to the profile's real email or the synthetic @maismix.local address, so recovery emails work without exposing emails to the browser.
 - Admin-generated reset links store only a SHA-256 hash in senha_redefinicoes (service-role only, 1h, single use), since staff logins use synthetic emails that cannot receive recovery mail.
+- Conference status changes go only through SECURITY DEFINER RPCs (iniciar/finalizar/revisar/solicitar/comentar_conferencia) that also write conferencia_eventos and in-app notices, so history and permissions cannot be bypassed from the client.
+- Conference photos live in the private `conferencias` bucket under `<user_id>/<conferencia_id>/`; finalizing requires rows joined to real storage objects, so a conference is proven only by stored photos.
+- Loss forecasts are computed deterministically in src/lib/previsao.ts from real rows; AI only writes recommendations from that JSON, so numbers stay auditable.
