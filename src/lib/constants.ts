@@ -2,8 +2,9 @@ export const USUARIO_DOMINIO = "maismix.local";
 export const emailDoUsuario = (usuario: string) => `${usuario.trim().toLowerCase()}@${USUARIO_DOMINIO}`;
 export const USUARIO_REGEX = /^[a-z0-9._-]{3,30}$/;
 
-export type Papel = "admin" | "gerencia" | "funcionario";
+export type Papel = "owner" | "admin" | "gerencia" | "funcionario";
 export const PAPEL_LABEL: Record<Papel, string> = {
+  owner: "Proprietário (OWNER)",
   admin: "Administrador",
   gerencia: "Gerência",
   funcionario: "Funcionário",
@@ -42,6 +43,7 @@ export const ACAO_LABEL: Record<string, string> = {
   quantidade_alterada: "Quantidade alterada",
   baixa: "Baixa registrada",
   providencia: "Providência registrada",
+  entrada_somada: "Quantidade somada ao lote",
 };
 
 export const STATUS_ENVIO_LABEL: Record<string, string> = {

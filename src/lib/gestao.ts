@@ -17,17 +17,20 @@ export type Registro = {
   acao: string;
   observacoes: string;
   detalhes?: string;
+  loja?: string;
+  valor?: number | null;
 };
+type ComLoja = { lojas: { nome: string } | null };
 export type Fonte = "atividades" | "providencias" | "alertas";
 export const registrosQuery = (fonte: Fonte) =>
   queryOptions({
     queryKey: [fonte],
     queryFn: async (): Promise<Registro[]> => {
       if (fonte === "atividades") {
-        const rows = await buscarTodos<Database["public"]["Tables"]["atividades"]["Row"]>((a, b) =>
+        const rows = await buscarTodos<Database["public"]["Tables"]["atividades"]["Row"] & ComLoja>((a, b) =>
           supabase
             .from("atividades")
-            .select("*")
+            .select("*, lojas(nome)")
             .order("created_at", { ascending: false })
             .range(a, b),
         );
@@ -44,16 +47,17 @@ export const registrosQuery = (fonte: Fonte) =>
           validade: r.data_validade,
           quantidade: r.quantidade ?? 0,
           acao: r.acao,
+          loja: r.lojas?.nome ?? "",
           observacoes: r.descricao,
           detalhes: JSON.stringify(r.detalhes, null, 2),
         }));
       }
       if (fonte === "providencias") {
-        const rows = await buscarTodos<Database["public"]["Tables"]["providencias"]["Row"]>(
+        const rows = await buscarTodos<Database["public"]["Tables"]["providencias"]["Row"] & ComLoja>(
           (a, b) =>
             supabase
               .from("providencias")
-              .select("*")
+              .select("*, lojas(nome)")
               .order("created_at", { ascending: false })
               .range(a, b),
         );
@@ -71,6 +75,8 @@ export const registrosQuery = (fonte: Fonte) =>
           quantidade: r.quantidade,
           acao: r.motivo,
           observacoes: r.observacoes ?? "",
+          loja: r.lojas?.nome ?? "",
+          valor: r.valor_total == null ? null : Number(r.valor_total),
         }));
       }
       const rows = await buscarTodos<Database["public"]["Tables"]["alertas"]["Row"]>((a, b) =>

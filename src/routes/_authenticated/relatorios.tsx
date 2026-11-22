@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 const opcoes = [
   ["produtos", "Produtos cadastrados"],
+  ["lotes", "Lotes e validades (estoque)"],
   ["proximos", "Próximos do vencimento"],
   ["vencidos", "Produtos vencidos"],
   ["setores", "Produtos por setor"],
@@ -60,10 +61,11 @@ function Pagina() {
     quantidade: r.quantidade_total,
     acao: "produto_cadastrado",
     observacoes: r.observacoes ?? "",
+    loja: r.loja_nome,
   }));
   const lotes: Registro[] = l
     .filter((r) =>
-      tipo === "vencidos" ? r.dias_restantes < 0 : r.dias_restantes >= 0 && r.dias_restantes <= 30,
+      tipo === "lotes" ? true : tipo === "vencidos" ? r.dias_restantes < 0 : r.dias_restantes >= 0 && r.dias_restantes <= 30,
     )
     .map((r) => ({
       id: r.id,
@@ -77,11 +79,13 @@ function Pagina() {
       data: r.data_validade,
       validade: r.data_validade,
       quantidade: r.quantidade,
-      acao: tipo === "vencidos" ? "Vencido" : "Próximo do vencimento",
-      observacoes: r.observacoes ?? "",
+      acao: r.dias_restantes < 0 ? "Vencido" : r.dias_restantes <= 30 ? "Próximo do vencimento" : "Em estoque",
+      observacoes: [r.codigo_lote ? `Lote ${r.codigo_lote}` : "", r.observacoes ?? ""].filter(Boolean).join(" · "),
+      loja: r.loja_nome,
+      valor: r.custo_unitario == null ? null : Number(r.custo_unitario) * Number(r.quantidade),
     }));
   const linhas =
-    tipo === "proximos" || tipo === "vencidos"
+    tipo === "proximos" || tipo === "vencidos" || tipo === "lotes"
       ? lotes
       : tipo === "alteracoes"
         ? a.filter((r) =>
@@ -99,10 +103,11 @@ function Pagina() {
             : tipo === "alertas"
               ? al
               : produtos;
-  const titulo = opcoes.find((o) => o[0] === tipo)?.[1] ?? "Relatório";
+  const escopo = me.loja_id ? me.loja_nome : "Consolidado — dados das quatro unidades";
+  const titulo = `${opcoes.find((o) => o[0] === tipo)?.[1] ?? "Relatório"} · ${escopo}`;
   return (
     <>
-      <PageHeader titulo="Relatórios" />
+      <PageHeader titulo="Relatórios" descricao={me.isOwner ? "Escolha a unidade no topo da tela, ou “Todas as unidades” para o relatório consolidado." : `Relatórios da unidade ${me.loja_nome}.`} />
       <div className="no-print mb-5 max-w-md">
         <Select value={tipo} onValueChange={setTipo}>
           <SelectTrigger aria-label="Tipo de relatório">

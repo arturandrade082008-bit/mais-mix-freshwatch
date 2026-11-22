@@ -5,7 +5,7 @@ import { useState } from "react";
 import { SenhaInput } from "@/components/app/SenhaInput";
 import { Plus, Pencil, KeyRound, Trash2, Save } from "lucide-react";
 import { toast } from "sonner";
-import { funcionariosQuery, meQuery, setoresQuery, erroMsg } from "@/lib/dados";
+import { funcionariosQuery, lojasQuery, meQuery, setoresQuery, erroMsg } from "@/lib/dados";
 import {
   criarFuncionario,
   atualizarFuncionario,
@@ -58,11 +58,13 @@ const vazio = {
   setor_id: "todos",
   papel: "funcionario" as Papel,
   ativo: true,
+  store_id: "" as string | null,
 };
 function Pagina() {
   const { data: rows } = useSuspenseQuery(funcionariosQuery);
   const { data: me } = useQuery(meQuery);
   const { data: setores = [] } = useQuery(setoresQuery);
+  const { data: lojas = [] } = useQuery(lojasQuery);
   const qc = useQueryClient();
   const criar = useServerFn(criarFuncionario),
     editar = useServerFn(atualizarFuncionario),
@@ -96,9 +98,11 @@ function Pagina() {
       nome_completo: form.nome_completo,
       setor_id: form.setor_id === "todos" ? null : form.setor_id,
       cargo: form.cargo || null,
-      papel: form.papel,
+      papel: form.papel === "owner" ? ("admin" as const) : form.papel,
       email: form.email.trim() || null,
+      store_id: me?.isOwner ? form.store_id || null : null,
     };
+    if (me?.isOwner && !form.store_id) { toast.error("Escolha a unidade do funcionário."); return; }
     return acao(
       () =>
         form.id
@@ -115,7 +119,7 @@ function Pagina() {
           me.isAdmin && (
             <Button
               onClick={() => {
-                setForm({ ...vazio });
+                setForm({ ...vazio, store_id: me.isOwner ? me.loja_id ?? "" : me.store_id });
                 setAberto(true);
               }}
             >
@@ -135,7 +139,7 @@ function Pagina() {
         <Table>
           <TableHeader>
             <TableRow>
-              {["Nome / usuário", "Setor", "Cargo", "Permissão", "Situação", ""].map((c, i) => (
+              {["Nome / usuário", "Unidade", "Setor", "Cargo", "Permissão", "Situação", ""].map((c, i) => (
                 <TableHead key={i}>{c}</TableHead>
               ))}
             </TableRow>
@@ -153,6 +157,7 @@ function Pagina() {
                     <p className="font-semibold">{r.nome_completo}</p>
                     <p className="text-xs text-muted-foreground">{r.usuario}</p>
                   </TableCell>
+                  <TableCell>{r.papel === "owner" ? "Todas" : lojas.find((l) => l.id === r.store_id)?.nome ?? "—"}</TableCell>
                   <TableCell>{setores.find((s) => s.id === r.setor_id)?.nome ?? "Todos"}</TableCell>
                   <TableCell>{r.cargo ?? "—"}</TableCell>
                   <TableCell>{PAPEL_LABEL[r.papel]}</TableCell>
@@ -275,8 +280,23 @@ function Pagina() {
                 ))}
               </SelectContent>
             </Select>
+            <Label>Unidade</Label>
+            {me.isOwner && form.papel !== "owner" ? (
+              <Select value={form.store_id ?? ""} onValueChange={(v) => setForm({ ...form, store_id: v })}>
+                <SelectTrigger aria-label="Unidade do funcionário"><SelectValue placeholder="Escolha a unidade" /></SelectTrigger>
+                <SelectContent>
+                  {lojas.map((l) => <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            ) : (
+              <p className="rounded-md border bg-muted px-3 py-2 text-sm">
+                {form.papel === "owner" ? "Todas as unidades" : lojas.find((l) => l.id === (form.store_id || me.store_id))?.nome ?? "—"}
+                <span className="block text-xs text-muted-foreground">Somente o proprietário altera o vínculo de unidade.</span>
+              </p>
+            )}
             <Label>Permissão</Label>
             <Select
+              disabled={form.papel === "owner"}
               value={form.papel}
               onValueChange={(v) => setForm({ ...form, papel: v as Papel })}
             >
@@ -284,7 +304,7 @@ function Pagina() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {Object.entries(PAPEL_LABEL).map(([v, n]) => (
+                {Object.entries(PAPEL_LABEL).filter(([v]) => v !== "owner" || form.papel === "owner").map(([v, n]) => (
                   <SelectItem key={v} value={v}>
                     {n}
                   </SelectItem>

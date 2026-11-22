@@ -58,7 +58,11 @@ export function RegistrosTabela({ registros, titulo }: { registros: Registro[]; 
     { titulo: "EAN", valor: (r) => r.ean },
     { titulo: "Validade", valor: (r) => formatarData(r.validade) },
     { titulo: "Quantidade", valor: (r) => r.quantidade },
+    ...(registros.some((r) => r.valor !== undefined)
+      ? [{ titulo: "Valor (R$)", valor: (r: Registro) => (r.valor == null ? "—" : r.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })) }]
+      : []),
     { titulo: "Setor", valor: (r) => r.setor },
+    ...(registros.some((r) => r.loja) ? [{ titulo: "Unidade", valor: (r: Registro) => r.loja ?? "" }] : []),
     { titulo: "Funcionário", valor: (r) => r.funcionario },
     { titulo: "Operação", valor: rotulo },
     { titulo: "Observações", valor: (r) => r.observacoes },
@@ -160,7 +164,7 @@ export function RegistrosTabela({ registros, titulo }: { registros: Registro[]; 
                   "Produto / marca",
                   "Validade",
                   "Quantidade",
-                  "Setor",
+                  "Setor / unidade",
                   "Funcionário",
                   "Operação",
                   "Observações",
@@ -182,8 +186,14 @@ export function RegistrosTabela({ registros, titulo }: { registros: Registro[]; 
                     </p>
                   </TableCell>
                   <TableCell>{formatarData(r.validade)}</TableCell>
-                  <TableCell>{formatarQtd(r.quantidade)}</TableCell>
-                  <TableCell>{r.setor}</TableCell>
+                  <TableCell>
+                    {formatarQtd(r.quantidade)}
+                    {r.valor != null && <span className="block text-xs text-muted-foreground">{r.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}
+                  </TableCell>
+                  <TableCell>
+                    {r.setor}
+                    {r.loja && <span className="block text-xs text-muted-foreground">{r.loja}</span>}
+                  </TableCell>
                   <TableCell>{r.funcionario || "—"}</TableCell>
                   <TableCell>{rotulo(r)}</TableCell>
                   <TableCell className="min-w-44 max-w-72 whitespace-normal">

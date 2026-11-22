@@ -3,8 +3,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import {
   AlertTriangle, BarChart3, Bell, CalendarClock, ClipboardList, History, Home, LogOut, MessageCircle,
-  Package, PackagePlus, Settings, Trash2, Users, Camera, ShieldCheck, Sparkles,
+  Package, PackagePlus, Settings, Trash2, Users, Camera, ShieldCheck, Sparkles, Store, LayoutDashboard,
 } from "lucide-react";
+import { toast } from "sonner";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { avisosQuery } from "@/lib/conferencias";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset,
@@ -12,13 +14,14 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { meQuery } from "@/lib/dados";
+import { erroMsg, lojasQuery, meQuery } from "@/lib/dados";
 import { PAPEL_LABEL } from "@/lib/constants";
 import { useRealtimeInvalidate } from "./useRealtime";
 import logo from "@/assets/logo-mais-mix.png";
 
-type Item = { to: string; label: string; icon: typeof Home; gestor?: boolean; admin?: boolean };
+type Item = { to: string; label: string; icon: typeof Home; gestor?: boolean; admin?: boolean; owner?: boolean };
 const ITENS: Item[] = [
+  { to: "/central", label: "Central de Controle", icon: LayoutDashboard, owner: true },
   { to: "/painel", label: "Início", icon: Home },
   { to: "/cadastrar", label: "Cadastrar produto", icon: PackagePlus },
   { to: "/produtos", label: "Produtos cadastrados", icon: Package },
@@ -33,7 +36,7 @@ const ITENS: Item[] = [
   { to: "/relatorios", label: "Relatórios", icon: BarChart3, gestor: true },
   { to: "/funcionarios", label: "Funcionários", icon: Users, gestor: true },
   { to: "/responsaveis", label: "Responsáveis WhatsApp", icon: MessageCircle, admin: true },
-  { to: "/configuracoes", label: "Configurações", icon: Settings, admin: true },
+  { to: "/configuracoes", label: "Configurações", icon: Settings, owner: true },
 ];
 
 function Menu() {
@@ -42,7 +45,7 @@ function Menu() {
   const { setOpenMobile } = useSidebar();
   const { data: avisos = [] } = useQuery(avisosQuery(me?.id));
   const naoLidos = avisos.filter((a) => !a.lida).length;
-  const itens = ITENS.filter((i) => (!i.gestor || me?.isGestor) && (!i.admin || me?.isAdmin));
+  const itens = ITENS.filter((i) => (!i.gestor || me?.isGestor) && (!i.admin || me?.isAdmin) && (!i.owner || me?.isOwner));
   return (
     <SidebarMenu>
       {itens.map((i) => {
@@ -60,6 +63,40 @@ function Menu() {
         );
       })}
     </SidebarMenu>
+  );
+}
+
+const TODAS = "todas";
+
+/** Unidade em uso. Proprietário alterna entre as lojas; demais veem a própria loja fixa. */
+function SeletorLoja() {
+  const { data: me } = useQuery(meQuery);
+  const { data: lojas = [] } = useQuery({ ...lojasQuery, enabled: !!me?.isOwner });
+  const qc = useQueryClient();
+  if (!me) return null;
+  if (!me.isOwner) {
+    return (
+      <span className="flex min-w-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary" title="Sua unidade">
+        <Store className="size-3.5 shrink-0" /><span className="truncate">{me.loja_nome}</span>
+      </span>
+    );
+  }
+  async function trocar(v: string) {
+    const { error } = await supabase.rpc("selecionar_loja", { p_loja: (v === TODAS ? null : v) as string });
+    if (error) { toast.error(erroMsg(error)); return; }
+    await qc.invalidateQueries();
+    toast.success(v === TODAS ? "Visualizando todas as unidades." : `Unidade: ${lojas.find((l) => l.id === v)?.nome}`);
+  }
+  return (
+    <Select value={me.loja_id ?? TODAS} onValueChange={trocar}>
+      <SelectTrigger aria-label="Unidade em uso" className="h-9 w-auto max-w-[56vw] sm:max-w-xs gap-1.5 border-primary/40 font-semibold text-primary">
+        <Store className="size-4 shrink-0" /><SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={TODAS}>Todas as unidades</SelectItem>
+        {lojas.map((l) => <SelectItem key={l.id} value={l.id}>{l.nome}</SelectItem>)}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -111,8 +148,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SidebarInset className="bg-background min-w-0">
         <header className="no-print sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-card/95 backdrop-blur px-3 md:px-6">
           <SidebarTrigger className="text-primary" />
-          <span className="font-display text-lg font-bold text-primary tracking-wide">MAIS MIX</span>
-          <span className="hidden sm:inline text-sm text-muted-foreground">Controle de Validades</span>
+          <span className="hidden sm:inline font-display text-lg font-bold text-primary tracking-wide">MAIS MIX</span>
+          <SeletorLoja />
           <div className="ml-auto flex items-center gap-2">
             <Button asChild size="sm" variant="destructive">
               <Link to="/cadastrar"><PackagePlus /> <span className="hidden sm:inline">Cadastrar</span></Link>

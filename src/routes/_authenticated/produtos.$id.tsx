@@ -1,4 +1,5 @@
 import { paginaHead } from "@/lib/seo";
+import { RegistroIndisponivel } from "@/components/app/AcessoRegistro";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -67,7 +68,7 @@ function Ficha() {
   }, [novoLote]);
 
   const p = data.produto;
-  if (!p) return <Vazio texto="Produto não encontrado (pode ter sido excluído)." />;
+  if (!p) return <RegistroIndisponivel tipo="produto" id={id} padrao="Produto não encontrado (pode ter sido excluído)." />;
 
   const podeEditarProduto = me?.isGestor || p.created_by === me?.id;
   const podeEditarLote = (l: VLote) => me?.isGestor || l.created_by === me?.id || cfg?.funcionario_edita_lotes;

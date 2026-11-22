@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAuditoriaRouteImport } from './routes/_authenticated/auditoria'
 import { Route as AuthenticatedCadastrarRouteImport } from './routes/_authenticated/cadastrar'
+import { Route as AuthenticatedCentralRouteImport } from './routes/_authenticated/central'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
 import { Route as AuthenticatedFuncionariosRouteImport } from './routes/_authenticated/funcionarios'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
@@ -61,6 +62,11 @@ const AuthenticatedAuditoriaRoute = AuthenticatedAuditoriaRouteImport.update({
 const AuthenticatedCadastrarRoute = AuthenticatedCadastrarRouteImport.update({
   id: '/cadastrar',
   path: '/cadastrar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCentralRoute = AuthenticatedCentralRouteImport.update({
+  id: '/central',
+  path: '/central',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedConfiguracoesRoute =
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/auditoria': typeof AuthenticatedAuditoriaRoute
   '/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/central': typeof AuthenticatedCentralRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/funcionarios': typeof AuthenticatedFuncionariosRoute
   '/historico': typeof AuthenticatedHistoricoRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/auditoria': typeof AuthenticatedAuditoriaRoute
   '/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/central': typeof AuthenticatedCentralRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/funcionarios': typeof AuthenticatedFuncionariosRoute
   '/historico': typeof AuthenticatedHistoricoRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/auditoria': typeof AuthenticatedAuditoriaRoute
   '/_authenticated/cadastrar': typeof AuthenticatedCadastrarRoute
+  '/_authenticated/central': typeof AuthenticatedCentralRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
   '/_authenticated/funcionarios': typeof AuthenticatedFuncionariosRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/auditoria'
     | '/cadastrar'
+    | '/central'
     | '/configuracoes'
     | '/funcionarios'
     | '/historico'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/auditoria'
     | '/cadastrar'
+    | '/central'
     | '/configuracoes'
     | '/funcionarios'
     | '/historico'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/auditoria'
     | '/_authenticated/cadastrar'
+    | '/_authenticated/central'
     | '/_authenticated/configuracoes'
     | '/_authenticated/funcionarios'
     | '/_authenticated/historico'
@@ -371,6 +383,13 @@ declare module '@tanstack/react-router' {
       path: '/cadastrar'
       fullPath: '/cadastrar'
       preLoaderRoute: typeof AuthenticatedCadastrarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/central': {
+      id: '/_authenticated/central'
+      path: '/central'
+      fullPath: '/central'
+      preLoaderRoute: typeof AuthenticatedCentralRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/configuracoes': {
@@ -505,6 +524,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditoriaRoute: typeof AuthenticatedAuditoriaRoute
   AuthenticatedCadastrarRoute: typeof AuthenticatedCadastrarRoute
+  AuthenticatedCentralRoute: typeof AuthenticatedCentralRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
   AuthenticatedFuncionariosRoute: typeof AuthenticatedFuncionariosRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
@@ -525,6 +545,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditoriaRoute: AuthenticatedAuditoriaRoute,
   AuthenticatedCadastrarRoute: AuthenticatedCadastrarRoute,
+  AuthenticatedCentralRoute: AuthenticatedCentralRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
   AuthenticatedFuncionariosRoute: AuthenticatedFuncionariosRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,

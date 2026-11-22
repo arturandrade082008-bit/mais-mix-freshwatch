@@ -15,6 +15,36 @@ const admin = createServerOnlyFn(async () => {
   return supabaseAdmin;
 });
 
+/** Quem está agindo: proprietário (todas as lojas) ou administrador da própria loja. */
+async function ator(ctx: { userId: string }) {
+  const sb = await admin();
+  const [{ data: p }, { data: rs }] = await Promise.all([
+    sb.from("profiles").select("store_id,ativo").eq("id", ctx.userId).maybeSingle(),
+    sb.from("user_roles").select("role").eq("user_id", ctx.userId),
+  ]);
+  const roles = (rs ?? []).map((r) => r.role as string);
+  return { sb, owner: roles.includes("owner") && !!p?.ativo, store_id: (p?.store_id ?? null) as string | null };
+}
+
+/** Impede gerenciar funcionário de outra loja (ou o proprietário) sem ser proprietário. */
+async function exigirAlvo(ctx: { userId: string }, alvoId: string) {
+  const a = await ator(ctx);
+  const [{ data: alvo }, { data: rs }] = await Promise.all([
+    a.sb.from("profiles").select("id,store_id,nome_completo").eq("id", alvoId).maybeSingle(),
+    a.sb.from("user_roles").select("role").eq("user_id", alvoId),
+  ]);
+  if (!alvo) throw new Error("Funcionário não encontrado.");
+  const alvoOwner = (rs ?? []).some((r) => r.role === "owner");
+  if (!a.owner && (alvoOwner || alvo.store_id !== a.store_id)) {
+    await a.sb.from("acessos_negados").insert({
+      user_id: ctx.userId, user_nome: "", store_id: a.store_id, loja_alvo: alvo.store_id,
+      acao: "gerenciar_funcionario_outra_loja", recurso: "profiles", referencia: alvoId,
+    });
+    throw new Error("Funcionário não encontrado.");
+  }
+  return { ...a, alvoOwner, alvo };
+}
+
 /** Indica se o sistema ainda não tem nenhum usuário (primeiro acesso). */
 export const statusInicial = createServerFn({ method: "GET" }).handler(async () => {
   const sb = await admin();
@@ -48,6 +78,7 @@ const novoSchema = z.object({
   cargo: z.string().trim().max(80).nullable(),
   papel: papelSchema,
   email: emailOpcional,
+  store_id: z.string().uuid().nullable().optional(),
 });
 
 const criarUsuario = createServerOnlyFn(async (dados: z.infer<typeof novoSchema>) => {
@@ -70,6 +101,7 @@ const criarUsuario = createServerOnlyFn(async (dados: z.infer<typeof novoSchema>
     setor_id: dados.setor_id,
     cargo: dados.cargo,
     email: dados.email,
+    store_id: dados.store_id ?? null,
   });
   if (e1) {
     await sb.auth.admin.deleteUser(id);
@@ -89,7 +121,11 @@ export const criarPrimeiroAdmin = createServerFn({ method: "POST" })
     const sb = await admin();
     const { count } = await sb.from("profiles").select("id", { count: "exact", head: true });
     if ((count ?? 0) > 0) throw new Error("O administrador inicial já foi criado.");
-    return criarUsuario({ ...data, papel: "admin" });
+    const { data: bosque } = await sb.from("lojas").select("id").eq("codigo", "bosque").single();
+    const r = await criarUsuario({ ...data, papel: "admin", store_id: bosque?.id ?? null });
+    await sb.from("user_roles").insert({ user_id: r.id, role: "owner" });
+    await sb.from("profiles").update({ loja_atual_id: bosque?.id ?? null }).eq("id", r.id);
+    return r;
   });
 
 export const criarFuncionario = createServerFn({ method: "POST" })
@@ -97,7 +133,13 @@ export const criarFuncionario = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => novoSchema.parse(i))
   .handler(async ({ data, context }) => {
     await exigirAdmin(context);
-    return criarUsuario(data);
+    const a = await ator(context);
+    // Funcionário sempre fica na loja de quem cadastra; só o proprietário escolhe a unidade.
+    const store_id = a.owner ? data.store_id : a.store_id;
+    if (!store_id) throw new Error("Escolha a unidade do funcionário.");
+    const { data: loja } = await a.sb.from("lojas").select("id").eq("id", store_id).maybeSingle();
+    if (!loja) throw new Error("Unidade inválida.");
+    return criarUsuario({ ...data, store_id });
   });
 
 const edicaoSchema = z.object({
@@ -108,6 +150,7 @@ const edicaoSchema = z.object({
   papel: papelSchema,
   ativo: z.boolean(),
   email: emailOpcional,
+  store_id: z.string().uuid().nullable().optional(),
 });
 
 export const atualizarFuncionario = createServerFn({ method: "POST" })
@@ -115,10 +158,14 @@ export const atualizarFuncionario = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => edicaoSchema.parse(i))
   .handler(async ({ data, context }) => {
     await exigirAdmin(context);
-    if (data.id === context.userId && (data.papel !== "admin" || !data.ativo)) {
+    const t = await exigirAlvo(context, data.id);
+    if (data.id === context.userId && !t.owner && (data.papel !== "admin" || !data.ativo)) {
       throw new Error("Você não pode remover seu próprio acesso de administrador.");
     }
-    const sb = await admin();
+    if (t.alvoOwner && !data.ativo) throw new Error("A conta do proprietário não pode ser bloqueada por aqui.");
+    const sb = t.sb;
+    // Vínculo de loja: só o proprietário altera
+    const novaLoja = t.owner && data.store_id ? data.store_id : t.alvo.store_id;
     await emailEmUso(sb, data.email, data.id);
     const { data: atual } = await sb.from("profiles").select("usuario,email").eq("id", data.id).single();
     if (!atual) throw new Error("Funcionário não encontrado.");
@@ -131,11 +178,11 @@ export const atualizarFuncionario = createServerFn({ method: "POST" })
     }
     const { error } = await sb
       .from("profiles")
-      .update({ email: data.email, nome_completo: data.nome_completo, setor_id: data.setor_id, cargo: data.cargo, ativo: data.ativo, updated_at: new Date().toISOString() })
+      .update({ email: data.email, nome_completo: data.nome_completo, setor_id: data.setor_id, cargo: data.cargo, ativo: data.ativo, store_id: novaLoja, updated_at: new Date().toISOString() })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
-    await sb.from("user_roles").delete().eq("user_id", data.id);
-    const { error: e2 } = await sb.from("user_roles").insert({ user_id: data.id, role: data.papel });
+    await sb.from("user_roles").delete().eq("user_id", data.id).neq("role", "owner");
+    const { error: e2 } = await sb.from("user_roles").insert({ user_id: data.id, role: t.alvoOwner ? "admin" : data.papel });
     if (e2) throw new Error(e2.message);
     const { error: e3 } = await sb.auth.admin.updateUserById(data.id, { ban_duration: data.ativo ? "none" : "876000h" });
     if (e3) throw new Error(e3.message);
@@ -147,7 +194,7 @@ export const redefinirSenha = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), senha: z.string().min(6).max(72) }).parse(i))
   .handler(async ({ data, context }) => {
     await exigirAdmin(context);
-    const sb = await admin();
+    const { sb } = await exigirAlvo(context, data.id);
     const { error } = await sb.auth.admin.updateUserById(data.id, { password: data.senha });
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -159,7 +206,8 @@ export const excluirFuncionario = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await exigirAdmin(context);
     if (data.id === context.userId) throw new Error("Você não pode excluir o próprio usuário.");
-    const sb = await admin();
+    const { sb, alvoOwner } = await exigirAlvo(context, data.id);
+    if (alvoOwner) throw new Error("A conta do proprietário não pode ser excluída por aqui.");
     const { error } = await sb.auth.admin.deleteUser(data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -205,7 +253,7 @@ export const gerarLinkRedefinicao = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     await exigirAdmin(context);
-    const sb = await admin();
+    const { sb } = await exigirAlvo(context, data.id);
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     const token = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
     await sb.from("senha_redefinicoes").update({ usado_em: new Date().toISOString() }).eq("user_id", data.id).is("usado_em", null);

@@ -71,6 +71,20 @@
       "when": 1795285853405,
       "tag": "0009_cadastro_produto_custo",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795362091211,
+      "tag": "0010_lojas_e_perfil_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795362291516,
+      "tag": "0011_multiunidade_isolamento",
+      "breakpoints": true
     }
   ]
 }

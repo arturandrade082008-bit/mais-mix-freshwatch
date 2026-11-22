@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      acessos_negados: {
+        Row: {
+          acao: string
+          created_at: string
+          id: string
+          loja_alvo: string | null
+          recurso: string
+          referencia: string | null
+          store_id: string | null
+          user_id: string | null
+          user_nome: string
+        }
+        Insert: {
+          acao: string
+          created_at?: string
+          id?: string
+          loja_alvo?: string | null
+          recurso: string
+          referencia?: string | null
+          store_id?: string | null
+          user_id?: string | null
+          user_nome: string
+        }
+        Update: {
+          acao?: string
+          created_at?: string
+          id?: string
+          loja_alvo?: string | null
+          recurso?: string
+          referencia?: string | null
+          store_id?: string | null
+          user_id?: string | null
+          user_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "acessos_negados_loja_alvo_fkey"
+            columns: ["loja_alvo"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "acessos_negados_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alertas: {
         Row: {
           created_at: string
@@ -27,6 +78,7 @@ export type Database = {
           quantidade: number | null
           setor_id: string | null
           setor_nome: string | null
+          store_id: string
         }
         Insert: {
           created_at?: string
@@ -40,6 +92,7 @@ export type Database = {
           quantidade?: number | null
           setor_id?: string | null
           setor_nome?: string | null
+          store_id: string
         }
         Update: {
           created_at?: string
@@ -53,6 +106,7 @@ export type Database = {
           quantidade?: number | null
           setor_id?: string | null
           setor_nome?: string | null
+          store_id?: string
         }
         Relationships: [
           {
@@ -67,6 +121,13 @@ export type Database = {
             columns: ["lote_id"]
             isOneToOne: false
             referencedRelation: "v_lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alertas_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
         ]
@@ -87,6 +148,7 @@ export type Database = {
           quantidade: number | null
           setor_id: string | null
           setor_nome: string | null
+          store_id: string
           user_id: string | null
           user_nome: string
         }
@@ -105,6 +167,7 @@ export type Database = {
           quantidade?: number | null
           setor_id?: string | null
           setor_nome?: string | null
+          store_id: string
           user_id?: string | null
           user_nome: string
         }
@@ -123,10 +186,19 @@ export type Database = {
           quantidade?: number | null
           setor_id?: string | null
           setor_nome?: string | null
+          store_id?: string
           user_id?: string | null
           user_nome?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "atividades_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       conferencia_eventos: {
         Row: {
@@ -135,6 +207,7 @@ export type Database = {
           created_at: string
           detalhes: string | null
           id: string
+          store_id: string
           user_id: string | null
           user_nome: string
         }
@@ -144,6 +217,7 @@ export type Database = {
           created_at?: string
           detalhes?: string | null
           id?: string
+          store_id: string
           user_id?: string | null
           user_nome?: string
         }
@@ -153,6 +227,7 @@ export type Database = {
           created_at?: string
           detalhes?: string | null
           id?: string
+          store_id?: string
           user_id?: string | null
           user_nome?: string
         }
@@ -162,6 +237,13 @@ export type Database = {
             columns: ["conferencia_id"]
             isOneToOne: false
             referencedRelation: "conferencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conferencia_eventos_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
         ]
@@ -175,6 +257,7 @@ export type Database = {
           id: string
           largura: number | null
           storage_path: string
+          store_id: string
           tamanho_bytes: number | null
           user_id: string
         }
@@ -186,6 +269,7 @@ export type Database = {
           id?: string
           largura?: number | null
           storage_path: string
+          store_id: string
           tamanho_bytes?: number | null
           user_id?: string
         }
@@ -197,6 +281,7 @@ export type Database = {
           id?: string
           largura?: number | null
           storage_path?: string
+          store_id?: string
           tamanho_bytes?: number | null
           user_id?: string
         }
@@ -206,6 +291,13 @@ export type Database = {
             columns: ["conferencia_id"]
             isOneToOne: false
             referencedRelation: "conferencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conferencia_fotos_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
         ]
@@ -228,6 +320,7 @@ export type Database = {
           setor_nome: string
           solicitada_por: string | null
           status: string
+          store_id: string
           updated_at: string
           user_id: string
           user_nome: string
@@ -249,6 +342,7 @@ export type Database = {
           setor_nome?: string
           solicitada_por?: string | null
           status?: string
+          store_id: string
           updated_at?: string
           user_id: string
           user_nome?: string
@@ -270,6 +364,7 @@ export type Database = {
           setor_nome?: string
           solicitada_por?: string | null
           status?: string
+          store_id?: string
           updated_at?: string
           user_id?: string
           user_nome?: string
@@ -287,6 +382,13 @@ export type Database = {
             columns: ["setor_id"]
             isOneToOne: false
             referencedRelation: "setores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conferencias_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
           {
@@ -337,6 +439,48 @@ export type Database = {
         }
         Relationships: []
       }
+      lojas: {
+        Row: {
+          ativa: boolean
+          codigo: string
+          created_at: string
+          id: string
+          nome: string
+          ordem: number
+          prev_conf_lotes_vencidos: number
+          prev_conf_meses: number
+          prev_conf_perdas: number
+          prev_exp_meses: number
+          prev_exp_perdas: number
+        }
+        Insert: {
+          ativa?: boolean
+          codigo: string
+          created_at?: string
+          id?: string
+          nome: string
+          ordem?: number
+          prev_conf_lotes_vencidos?: number
+          prev_conf_meses?: number
+          prev_conf_perdas?: number
+          prev_exp_meses?: number
+          prev_exp_perdas?: number
+        }
+        Update: {
+          ativa?: boolean
+          codigo?: string
+          created_at?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          prev_conf_lotes_vencidos?: number
+          prev_conf_meses?: number
+          prev_conf_perdas?: number
+          prev_exp_meses?: number
+          prev_exp_perdas?: number
+        }
+        Relationships: []
+      }
       lotes: {
         Row: {
           codigo_lote: string | null
@@ -350,6 +494,7 @@ export type Database = {
           produto_id: string
           quantidade: number
           quantidade_inicial: number
+          store_id: string
           updated_at: string
           updated_by: string | null
         }
@@ -365,6 +510,7 @@ export type Database = {
           produto_id: string
           quantidade: number
           quantidade_inicial?: number
+          store_id: string
           updated_at?: string
           updated_by?: string | null
         }
@@ -380,6 +526,7 @@ export type Database = {
           produto_id?: string
           quantidade?: number
           quantidade_inicial?: number
+          store_id?: string
           updated_at?: string
           updated_by?: string | null
         }
@@ -406,6 +553,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "lotes_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "lotes_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
@@ -421,6 +575,7 @@ export type Database = {
           id: string
           lida: boolean
           mensagem: string
+          store_id: string
           titulo: string
           user_id: string
         }
@@ -430,6 +585,7 @@ export type Database = {
           id?: string
           lida?: boolean
           mensagem: string
+          store_id: string
           titulo: string
           user_id: string
         }
@@ -439,6 +595,7 @@ export type Database = {
           id?: string
           lida?: boolean
           mensagem?: string
+          store_id?: string
           titulo?: string
           user_id?: string
         }
@@ -448,6 +605,13 @@ export type Database = {
             columns: ["conferencia_id"]
             isOneToOne: false
             referencedRelation: "conferencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificacoes_internas_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
         ]
@@ -465,6 +629,7 @@ export type Database = {
           nome: string
           observacoes: string | null
           setor_id: string
+          store_id: string
           unidade_medida: string
           updated_at: string
           updated_by: string | null
@@ -481,6 +646,7 @@ export type Database = {
           nome: string
           observacoes?: string | null
           setor_id: string
+          store_id: string
           unidade_medida?: string
           updated_at?: string
           updated_by?: string | null
@@ -497,6 +663,7 @@ export type Database = {
           nome?: string
           observacoes?: string | null
           setor_id?: string
+          store_id?: string
           unidade_medida?: string
           updated_at?: string
           updated_by?: string | null
@@ -517,6 +684,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "produtos_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "produtos_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
@@ -532,8 +706,10 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          loja_atual_id: string | null
           nome_completo: string
           setor_id: string | null
+          store_id: string | null
           updated_at: string
           usuario: string
         }
@@ -543,8 +719,10 @@ export type Database = {
           created_at?: string
           email?: string | null
           id: string
+          loja_atual_id?: string | null
           nome_completo: string
           setor_id?: string | null
+          store_id?: string | null
           updated_at?: string
           usuario: string
         }
@@ -554,12 +732,21 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          loja_atual_id?: string | null
           nome_completo?: string
           setor_id?: string | null
+          store_id?: string | null
           updated_at?: string
           usuario?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "profiles_loja_atual_id_fkey"
+            columns: ["loja_atual_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "profiles_setor_id_fkey"
             columns: ["setor_id"]
@@ -567,11 +754,19 @@ export type Database = {
             referencedRelation: "setores"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "profiles_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
         ]
       }
       providencias: {
         Row: {
           created_at: string
+          custo_unitario: number | null
           data: string
           data_validade: string | null
           ean: string | null
@@ -585,11 +780,14 @@ export type Database = {
           quantidade: number
           setor_id: string | null
           setor_nome: string | null
+          store_id: string
           user_id: string | null
           user_nome: string
+          valor_total: number | null
         }
         Insert: {
           created_at?: string
+          custo_unitario?: number | null
           data?: string
           data_validade?: string | null
           ean?: string | null
@@ -603,11 +801,14 @@ export type Database = {
           quantidade: number
           setor_id?: string | null
           setor_nome?: string | null
+          store_id: string
           user_id?: string | null
           user_nome?: string
+          valor_total?: number | null
         }
         Update: {
           created_at?: string
+          custo_unitario?: number | null
           data?: string
           data_validade?: string | null
           ean?: string | null
@@ -621,8 +822,10 @@ export type Database = {
           quantidade?: number
           setor_id?: string | null
           setor_nome?: string | null
+          store_id?: string
           user_id?: string | null
           user_nome?: string
+          valor_total?: number | null
         }
         Relationships: [
           {
@@ -651,6 +854,13 @@ export type Database = {
             columns: ["produto_id"]
             isOneToOne: false
             referencedRelation: "v_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "providencias_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
           {
@@ -741,6 +951,7 @@ export type Database = {
           responsavel_id: string | null
           responsavel_nome: string
           status: string
+          store_id: string
           telefone: string
           user_id: string
         }
@@ -753,6 +964,7 @@ export type Database = {
           responsavel_id?: string | null
           responsavel_nome: string
           status?: string
+          store_id: string
           telefone: string
           user_id?: string
         }
@@ -765,6 +977,7 @@ export type Database = {
           responsavel_id?: string | null
           responsavel_nome?: string
           status?: string
+          store_id?: string
           telefone?: string
           user_id?: string
         }
@@ -788,6 +1001,13 @@ export type Database = {
             columns: ["responsavel_id"]
             isOneToOne: false
             referencedRelation: "whatsapp_responsaveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_aberturas_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
           {
@@ -820,6 +1040,7 @@ export type Database = {
           responsavel_nome: string | null
           sent_at: string | null
           status: string
+          store_id: string
           telefone: string
           tentativas: number
           tipo: string
@@ -846,6 +1067,7 @@ export type Database = {
           responsavel_nome?: string | null
           sent_at?: string | null
           status?: string
+          store_id: string
           telefone: string
           tentativas?: number
           tipo?: string
@@ -872,6 +1094,7 @@ export type Database = {
           responsavel_nome?: string | null
           sent_at?: string | null
           status?: string
+          store_id?: string
           telefone?: string
           tentativas?: number
           tipo?: string
@@ -907,6 +1130,13 @@ export type Database = {
             referencedRelation: "whatsapp_responsaveis"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "whatsapp_envios_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
         ]
       }
       whatsapp_responsaveis: {
@@ -917,6 +1147,7 @@ export type Database = {
           id: string
           nome: string
           setor_id: string | null
+          store_id: string
           telefone: string
           updated_at: string
         }
@@ -927,6 +1158,7 @@ export type Database = {
           id?: string
           nome: string
           setor_id?: string | null
+          store_id: string
           telefone: string
           updated_at?: string
         }
@@ -937,6 +1169,7 @@ export type Database = {
           id?: string
           nome?: string
           setor_id?: string | null
+          store_id?: string
           telefone?: string
           updated_at?: string
         }
@@ -946,6 +1179,13 @@ export type Database = {
             columns: ["setor_id"]
             isOneToOne: false
             referencedRelation: "setores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_responsaveis_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
             referencedColumns: ["id"]
           },
         ]
@@ -995,12 +1235,14 @@ export type Database = {
           created_at: string | null
           created_by: string | null
           criado_por_nome: string | null
+          custo_unitario: number | null
           data_fabricacao: string | null
           data_validade: string | null
           demo: boolean | null
           dias_restantes: number | null
           ean: string | null
           id: string | null
+          loja_nome: string | null
           marca: string | null
           observacoes: string | null
           produto_id: string | null
@@ -1009,6 +1251,7 @@ export type Database = {
           quantidade_inicial: number | null
           setor_id: string | null
           setor_nome: string | null
+          store_id: string | null
           total_providencias: number | null
           ultima_providencia: string | null
           unidade_medida: string | null
@@ -1037,6 +1280,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "lotes_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "produtos_setor_id_fkey"
             columns: ["setor_id"]
             isOneToOne: false
@@ -1054,6 +1304,7 @@ export type Database = {
           demo: boolean | null
           ean: string | null
           id: string | null
+          loja_nome: string | null
           lotes_ativos: number | null
           marca: string | null
           nome: string | null
@@ -1062,6 +1313,7 @@ export type Database = {
           quantidade_total: number | null
           setor_id: string | null
           setor_nome: string | null
+          store_id: string | null
           unidade_medida: string | null
           updated_at: string | null
         }
@@ -1080,10 +1332,26 @@ export type Database = {
             referencedRelation: "setores"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "produtos_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
         ]
       }
     }
     Functions: {
+      _acesso_negado: {
+        Args: {
+          p_acao: string
+          p_alvo: string
+          p_recurso: string
+          p_ref: string
+        }
+        Returns: undefined
+      }
       _ator_nome: { Args: never; Returns: string }
       _conf_evento: {
         Args: { p_acao: string; p_conf: string; p_det: string }
@@ -1114,6 +1382,7 @@ export type Database = {
         Args: { p_lote: Json; p_produto: Json }
         Returns: string
       }
+      central_resumo: { Args: never; Returns: Json }
       comentar_conferencia: {
         Args: { p_id: string; p_obs: string }
         Returns: undefined
@@ -1137,11 +1406,26 @@ export type Database = {
       }
       is_active_staff: { Args: never; Returns: boolean }
       is_gestor: { Args: { _user_id: string }; Returns: boolean }
+      is_owner: { Args: never; Returns: boolean }
+      minha_loja: { Args: never; Returns: string }
+      pode_acessar_loja: { Args: { p_loja: string }; Returns: boolean }
       pode_editar_lote: { Args: { _created_by: string }; Returns: boolean }
+      registrar_entrada: {
+        Args: {
+          p_codigo_lote?: string
+          p_fabricacao?: string
+          p_obs?: string
+          p_produto: string
+          p_quantidade: number
+          p_validade: string
+        }
+        Returns: Json
+      }
       revisar_conferencia: {
         Args: { p_decisao: string; p_id: string; p_obs: string }
         Returns: undefined
       }
+      selecionar_loja: { Args: { p_loja: string }; Returns: undefined }
       solicitar_conferencia: {
         Args: {
           p_funcionario: string
@@ -1151,9 +1435,13 @@ export type Database = {
         }
         Returns: string
       }
+      verificar_acesso: {
+        Args: { p_id: string; p_tipo: string }
+        Returns: string
+      }
     }
     Enums: {
-      app_role: "admin" | "gerencia" | "funcionario"
+      app_role: "admin" | "gerencia" | "funcionario" | "owner"
       motivo_perda:
         | "vencido"
         | "proximo_retirado"
@@ -1287,7 +1575,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "gerencia", "funcionario"],
+      app_role: ["admin", "gerencia", "funcionario", "owner"],
       motivo_perda: [
         "vencido",
         "proximo_retirado",

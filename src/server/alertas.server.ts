@@ -73,6 +73,8 @@ export async function executarVerificacao(admin: Admin, orcamentoMs = 4000, regi
         responsavelCadastro: l.criado_por_nome,
       };
       for (const r of resp ?? []) {
+        // Responsável só recebe alertas da própria unidade
+        if (r.store_id !== l.store_id) continue;
         if (r.setor_id && r.setor_id !== l.setor_id) continue;
         if (!(r.etapas ?? []).includes(a.etapa)) continue;
         linhas.push({

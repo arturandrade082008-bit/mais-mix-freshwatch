@@ -38,16 +38,17 @@ function Cadastrar() {
     async (codigo: string) => {
       const ean = codigo.replace(/\D/g, "");
       if (!ean) return;
+      if (me?.isOwner && !me.loja_id) { toast.error("Escolha no topo em qual unidade o produto será registrado."); return; }
       const { data } = await supabase.from("produtos").select("id,nome").eq("ean", ean).maybeSingle();
       if (data) {
-        toast.info(`${data.nome} já está cadastrado. Adicione um novo lote.`);
+        toast.info(`${data.nome} já está cadastrado nesta unidade. Some a uma validade existente ou cadastre uma nova validade.`);
         navigate({ to: "/produtos/$id", params: { id: data.id }, search: { novoLote: true } });
       } else {
         setNovo({ ...produtoVazio, ean, setor_id: me?.setor_id ?? "" });
         toast.message("Código não cadastrado. Preencha os dados do novo produto.");
       }
     },
-    [navigate, me?.setor_id],
+    [navigate, me?.setor_id, me?.isOwner, me?.loja_id],
   );
 
   useEffect(() => {
@@ -69,7 +70,7 @@ function Cadastrar() {
     try {
       const { data: p, error } = await supabase.from("produtos").insert(produtoParaBanco(novo)).select("id").single();
       if (error) {
-        if (error.code === "23505") throw new Error("Já existe um produto com este código de barras.");
+        if (error.code === "23505") throw new Error("Já existe um produto com este código de barras nesta unidade.");
         throw error;
       }
       const { error: e2 } = await supabase.from("lotes").insert({ ...loteParaBanco(lote), produto_id: p.id });

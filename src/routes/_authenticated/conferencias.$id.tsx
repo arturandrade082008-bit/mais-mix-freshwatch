@@ -1,3 +1,4 @@
+import { RegistroIndisponivel } from "@/components/app/AcessoRegistro";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -45,7 +46,7 @@ function Pagina() {
   const { data: comp } = useQuery({ ...conferenciaQuery(comparar), enabled: !!comparar });
 
   if (isLoading || !me) return <div className="py-20 flex justify-center"><Loader2 className="animate-spin text-primary" /></div>;
-  if (!c) return <Painel><p className="py-8 text-center text-muted-foreground">Conferência não encontrada ou sem permissão de acesso.</p></Painel>;
+  if (!c) return <RegistroIndisponivel tipo="conferencia" id={id} padrao="Conferência não encontrada ou sem permissão de acesso." />;
 
   const dono = c.user_id === me.id;
   const aberta = c.status === "em_andamento" && dono;

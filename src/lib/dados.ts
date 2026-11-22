@@ -27,6 +27,28 @@ export interface Me {
   papel: Papel;
   isAdmin: boolean;
   isGestor: boolean;
+  isOwner: boolean;
+  /** Loja vinculada (funcionários) */
+  store_id: string | null;
+  /** Loja em uso: a vinculada, ou a escolhida pelo proprietário (null = todas) */
+  loja_id: string | null;
+  loja_nome: string;
+}
+
+export interface Loja { id: string; nome: string; codigo: string; ordem: number }
+
+export const lojasQuery = queryOptions({
+  queryKey: ["lojas"],
+  staleTime: 5 * 60_000,
+  queryFn: async (): Promise<Loja[]> => {
+    const { data, error } = await supabase.from("lojas").select("id,nome,codigo,ordem").order("ordem");
+    if (error) throw new Error(error.message);
+    return data;
+  },
+});
+
+export function papelDe(lista: Papel[]): Papel {
+  return lista.includes("owner") ? "owner" : lista.includes("admin") ? "admin" : lista.includes("gerencia") ? "gerencia" : "funcionario";
 }
 
 export const meQuery = queryOptions({
@@ -35,12 +57,16 @@ export const meQuery = queryOptions({
   queryFn: async (): Promise<Me | null> => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return null;
-    const [{ data: p }, { data: roles }] = await Promise.all([
+    const [{ data: p }, { data: roles }, { data: lojas }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", u.user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", u.user.id),
+      supabase.from("lojas").select("id,nome"),
     ]);
     const lista = (roles ?? []).map((r) => r.role as Papel);
-    const papel: Papel = lista.includes("admin") ? "admin" : lista.includes("gerencia") ? "gerencia" : "funcionario";
+    const papel = papelDe(lista);
+    const isOwner = papel === "owner";
+    const loja_id = isOwner ? (p?.loja_atual_id ?? null) : (p?.store_id ?? null);
+    const loja_nome = loja_id ? (lojas ?? []).find((l) => l.id === loja_id)?.nome ?? "Unidade" : isOwner ? "Todas as unidades" : "Sem unidade vinculada";
     return {
       id: u.user.id,
       nome: p?.nome_completo ?? u.user.email ?? "Usuário",
@@ -48,8 +74,12 @@ export const meQuery = queryOptions({
       setor_id: p?.setor_id ?? null,
       cargo: p?.cargo ?? null,
       papel,
-      isAdmin: papel === "admin",
-      isGestor: papel === "admin" || papel === "gerencia",
+      isAdmin: isOwner || papel === "admin",
+      isGestor: isOwner || papel === "admin" || papel === "gerencia",
+      isOwner,
+      store_id: p?.store_id ?? null,
+      loja_id,
+      loja_nome,
     };
   },
 });
@@ -83,7 +113,7 @@ export const funcionariosQuery = queryOptions({
     if (error) throw new Error(error.message);
     return (perfis ?? []).map((p) => {
       const rs = (roles ?? []).filter((r) => r.user_id === p.id).map((r) => r.role as Papel);
-      const papel: Papel = rs.includes("admin") ? "admin" : rs.includes("gerencia") ? "gerencia" : "funcionario";
+      const papel = papelDe(rs);
       return { ...p, papel };
     });
   },

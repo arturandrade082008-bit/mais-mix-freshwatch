@@ -22,6 +22,9 @@ export interface VLote {
   dias_restantes: number;
   total_providencias: number;
   ultima_providencia: string | null;
+  store_id: string;
+  loja_nome: string;
+  custo_unitario: number | null;
 }
 
 export interface VProduto {
@@ -42,4 +45,6 @@ export interface VProduto {
   lotes_ativos: number;
   quantidade_total: number;
   proxima_validade: string | null;
+  store_id: string;
+  loja_nome: string;
 }

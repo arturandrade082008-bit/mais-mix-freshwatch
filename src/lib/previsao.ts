@@ -7,6 +7,7 @@ export interface PerdaReg {
   produto_id: string | null;
   produto_nome: string;
   setor_nome: string | null;
+  valor_total?: number | null;
 }
 export interface LoteReg {
   produto_id: string;
@@ -22,6 +23,37 @@ export const MOTIVOS_VENCIMENTO = ["vencido", "proximo_retirado"];
 export const MIN_REGISTROS = 5;
 export const MIN_MESES = 2;
 
+/** Critérios de confiabilidade (configuráveis por loja). */
+export interface Criterios {
+  exp_perdas: number;
+  exp_meses: number;
+  conf_perdas: number;
+  conf_meses: number;
+  conf_lotes_vencidos: number;
+}
+export const CRITERIOS_PADRAO: Criterios = { exp_perdas: 3, exp_meses: 1, conf_perdas: MIN_REGISTROS, conf_meses: MIN_MESES, conf_lotes_vencidos: 3 };
+
+export type Nivel = 1 | 2 | 3;
+export const NIVEL_LABEL: Record<Nivel, string> = { 1: "Dados insuficientes", 2: "Previsão experimental", 3: "Previsão confiável" };
+
+/**
+ * Nível 1: pouco histórico – mostra só dados reais.
+ * Nível 2: mínimo experimental de perdas/meses e ao menos 1 lote vencido para medir a taxa.
+ * Nível 3: todos os critérios de confiabilidade atingidos.
+ */
+export function nivelConfiabilidade(perdas: number, meses: number, lotesVencidos: number, c: Criterios = CRITERIOS_PADRAO) {
+  const itens = [
+    { chave: "perdas", label: "perdas registradas", atual: perdas, meta: c.conf_perdas },
+    { chave: "meses", label: "meses com histórico", atual: meses, meta: c.conf_meses },
+    { chave: "lotes", label: "lotes vencidos para análise (90 dias)", atual: lotesVencidos, meta: c.conf_lotes_vencidos },
+  ].map((i) => ({ ...i, ok: i.atual >= i.meta }));
+  let nivel: Nivel = 1;
+  if (itens.every((i) => i.ok)) nivel = 3;
+  else if (perdas >= c.exp_perdas && meses >= c.exp_meses && lotesVencidos >= 1) nivel = 2;
+  const progresso = Math.round((itens.reduce((s, i) => s + Math.min(1, i.meta ? i.atual / i.meta : 1), 0) / itens.length) * 100);
+  return { nivel, itens, progresso, faltam: itens.filter((i) => !i.ok) };
+}
+
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 function addDias(iso: string, d: number) {
@@ -34,8 +66,11 @@ export function valorPerda(qtd: number, custo: number | null | undefined): numbe
   return custo == null ? null : r2(qtd * custo);
 }
 
-export function calcularPrevisao(perdas: PerdaReg[], lotes: LoteReg[], custos: Record<string, number | null>, hoje: string) {
+export function calcularPrevisao(perdas: PerdaReg[], lotes: LoteReg[], custos: Record<string, number | null>, hoje: string, criterios: Criterios = CRITERIOS_PADRAO) {
   const custoDe = (id: string | null) => (id ? custos[id] ?? null : null);
+  const valorDe = (p: PerdaReg) => (p.valor_total != null ? Number(p.valor_total) : valorPerda(p.quantidade, custoDe(p.produto_id)) ?? 0);
+  // Somente baixas com quantidade são perdas realizadas
+  perdas = perdas.filter((p) => p.quantidade > 0);
 
   // Histórico mensal (últimos 6 meses)
   const meses: string[] = [];
@@ -50,7 +85,7 @@ export function calcularPrevisao(perdas: PerdaReg[], lotes: LoteReg[], custos: R
     return {
       mes: m,
       quantidade: r2(doMes.reduce((s, p) => s + p.quantidade, 0)),
-      valor: r2(doMes.reduce((s, p) => s + (valorPerda(p.quantidade, custoDe(p.produto_id)) ?? 0), 0)),
+      valor: r2(doMes.reduce((s, p) => s + valorDe(p), 0)),
       registros: doMes.length,
     };
   });
@@ -61,7 +96,7 @@ export function calcularPrevisao(perdas: PerdaReg[], lotes: LoteReg[], custos: R
       const k = chave(p);
       const a = m.get(k) ?? { nome: k, quantidade: 0, valor: 0, ocorrencias: 0 };
       a.quantidade = r2(a.quantidade + p.quantidade);
-      a.valor = r2(a.valor + (valorPerda(p.quantidade, custoDe(p.produto_id)) ?? 0));
+      a.valor = r2(a.valor + valorDe(p));
       a.ocorrencias++;
       m.set(k, a);
     }
@@ -78,7 +113,12 @@ export function calcularPrevisao(perdas: PerdaReg[], lotes: LoteReg[], custos: R
   const expostoPassado = lotes
     .filter((l) => l.dias_restantes < 0 && l.dias_restantes >= -90)
     .reduce((s, l) => s + (l.quantidade_inicial || l.quantidade), 0);
-  const taxa = expostoPassado > 0 ? Math.min(1, perdidoVenc / expostoPassado) : null;
+  const taxaMedida = expostoPassado > 0 ? Math.min(1, perdidoVenc / expostoPassado) : null;
+  const lotesVencidos90 = lotes.filter((l) => l.dias_restantes < 0 && l.dias_restantes >= -90).length;
+  const mesesComDados = new Set(perdas.map((p) => p.data.slice(0, 7))).size;
+  const confiab = nivelConfiabilidade(perdas.length, mesesComDados, lotesVencidos90, criterios);
+  // Estimativas só a partir do nível experimental
+  const taxa = confiab.nivel >= 2 ? taxaMedida : null;
 
   const ocorrPorProduto = new Map<string, number>();
   for (const p of perdas) if (p.produto_id) ocorrPorProduto.set(p.produto_id, (ocorrPorProduto.get(p.produto_id) ?? 0) + 1);
@@ -137,11 +177,21 @@ export function calcularPrevisao(perdas: PerdaReg[], lotes: LoteReg[], custos: R
     tendencia = v > 0.1 ? "aumento" : v < -0.1 ? "reducao" : "estavel";
   }
 
-  const mesesComDados = new Set(perdas.map((p) => p.data.slice(0, 7))).size;
   const motivos: string[] = [];
-  if (perdas.length < MIN_REGISTROS) motivos.push(`há ${perdas.length} perda(s) registrada(s); são necessárias pelo menos ${MIN_REGISTROS}`);
-  if (mesesComDados < MIN_MESES) motivos.push(`há histórico em ${mesesComDados} mês(es); são necessários pelo menos ${MIN_MESES}`);
-  if (taxa == null) motivos.push("ainda não há lotes vencidos nos últimos 90 dias para medir a taxa de perda");
+  for (const f of confiab.faltam) motivos.push(`${f.atual} de ${f.meta} ${f.label}`);
+
+  // Exposição real (estoque atual – não são perdas realizadas)
+  const emRisco = ativos.filter((l) => l.dias_restantes <= 30);
+  let valorRisco = 0;
+  for (const l of emRisco) { const c = custoDe(l.produto_id); if (c != null) valorRisco += l.quantidade * c; }
+  const exposicao = {
+    produtos_em_estoque: new Set(ativos.map((l) => l.produto_id)).size,
+    lotes_em_estoque: ativos.length,
+    lotes_proximos: ativos.filter((l) => l.dias_restantes >= 0 && l.dias_restantes <= 30).length,
+    unidades_risco: r2(emRisco.reduce((s, l) => s + l.quantidade, 0)),
+    valor_risco: r2(valorRisco),
+    atencao_imediata: ativos.filter((l) => l.dias_restantes <= 7).length,
+  };
 
   return {
     mensal,
@@ -152,13 +202,16 @@ export function calcularPrevisao(perdas: PerdaReg[], lotes: LoteReg[], custos: R
     vencidosEmEstoque: { lotes: vencidosEmEstoque.length, quantidade: r2(vencidosEmEstoque.reduce((s, l) => s + l.quantidade, 0)) },
     risco,
     tendencia: { atual, anterior, direcao: tendencia },
-    confiavel: motivos.length === 0,
+    confiavel: confiab.nivel === 3,
+    confiabilidade: { ...confiab, meses: mesesComDados, lotes_vencidos_90: lotesVencidos90, criterios },
+    taxaMedida: taxaMedida == null ? null : r2(taxaMedida),
+    exposicao,
     motivosBaixaConfianca: motivos,
     produtosSemCusto: semCusto.size,
     totais: {
       registros: perdas.length,
       quantidade: r2(perdas.reduce((s, p) => s + p.quantidade, 0)),
-      valor: r2(perdas.reduce((s, p) => s + (valorPerda(p.quantidade, custoDe(p.produto_id)) ?? 0), 0)),
+      valor: r2(perdas.reduce((s, p) => s + valorDe(p), 0)),
     },
   };
 }

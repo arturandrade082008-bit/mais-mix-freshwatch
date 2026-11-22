@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { buscarTodos } from "@/lib/dados";
-import { calcularPrevisao, type LoteReg, type PerdaReg } from "@/lib/previsao";
+import { calcularPrevisao, CRITERIOS_PADRAO, type LoteReg, type PerdaReg } from "@/lib/previsao";
 import { hojeSP } from "@/lib/validade";
 
 const MODELO = "openai/gpt-6-astra" as const;
@@ -164,8 +164,8 @@ async function exigirGestor(ctx: { supabase: any; userId: string }) {
 
 async function montarDados(sb: any) {
   const [perdasRaw, lotesRaw, produtos, confs] = await Promise.all([
-    buscarTodos<{ data: string; quantidade: number; motivo: string; produto_id: string | null; produto_nome: string; setor_nome: string | null }>((de, ate) =>
-      sb.from("providencias").select("data,quantidade,motivo,produto_id,produto_nome,setor_nome").range(de, ate),
+    buscarTodos<{ data: string; quantidade: number; motivo: string; produto_id: string | null; produto_nome: string; setor_nome: string | null; valor_total: number | null }>((de, ate) =>
+      sb.from("providencias").select("data,quantidade,motivo,produto_id,produto_nome,setor_nome,valor_total").range(de, ate),
     ),
     buscarTodos<LoteReg & { demo: boolean }>((de, ate) =>
       sb.from("v_lotes").select("produto_id,produto_nome,setor_nome,quantidade,quantidade_inicial,dias_restantes,data_validade,demo").range(de, ate),
@@ -179,7 +179,17 @@ async function montarDados(sb: any) {
   for (const p of produtos) custos[p.id] = p.custo_unitario == null ? null : Number(p.custo_unitario);
   const perdas: PerdaReg[] = perdasRaw.map((p) => ({ ...p, quantidade: Number(p.quantidade) }));
   const lotes: LoteReg[] = lotesRaw.filter((l) => !l.demo).map((l) => ({ ...l, quantidade: Number(l.quantidade), quantidade_inicial: Number(l.quantidade_inicial) }));
-  const previsao = calcularPrevisao(perdas, lotes, custos, hojeSP());
+  const { data: lojaId } = await sb.rpc("minha_loja");
+  let loja: { id: string | null; nome: string; consolidado: boolean } = { id: null, nome: "Todas as unidades (consolidado)", consolidado: true };
+  let criterios = CRITERIOS_PADRAO;
+  if (lojaId) {
+    const { data: l } = await sb.from("lojas").select("*").eq("id", lojaId).maybeSingle();
+    if (l) {
+      loja = { id: l.id, nome: l.nome, consolidado: false };
+      criterios = { exp_perdas: l.prev_exp_perdas, exp_meses: l.prev_exp_meses, conf_perdas: l.prev_conf_perdas, conf_meses: l.prev_conf_meses, conf_lotes_vencidos: l.prev_conf_lotes_vencidos };
+    }
+  }
+  const previsao = calcularPrevisao(perdas, lotes, custos, hojeSP(), criterios);
   const setores = new Map<string, { setor: string; conferencias: number; atencao_alta: number; correcoes: number }>();
   for (const c of confs) {
     const s = setores.get(c.setor_nome) ?? { setor: c.setor_nome, conferencias: 0, atencao_alta: 0, correcoes: 0 };
@@ -188,7 +198,7 @@ async function montarDados(sb: any) {
     if (c.status === "necessita_correcao") s.correcoes++;
     setores.set(c.setor_nome, s);
   }
-  return { previsao, conferencias: [...setores.values()] };
+  return { loja, previsao, conferencias: [...setores.values()] };
 }
 
 export const dadosPrevisao = createServerFn({ method: "GET" })

@@ -4,7 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, Info, Loader2, Sparkles, TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { Info, Loader2, Sparkles, Store, TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { NIVEL_LABEL } from "@/lib/previsao";
+import { IndicadorConfiabilidade, NIVEL_COR } from "@/components/app/Confiabilidade";
 import { Button } from "@/components/ui/button";
 import { Kpi, PageHeader, Painel } from "@/components/app/ui";
 import { SemPermissao } from "@/components/app/AppShell";
@@ -49,19 +51,28 @@ function Pagina() {
     <>
       <PageHeader titulo="Previsão de Perdas IA" descricao="Baseada somente nos registros reais de perdas e lotes do sistema." />
 
-      {!p.confiavel && (
-        <div className="mb-4 flex gap-3 rounded-xl border border-st-amarelo bg-st-amarelo-soft/60 p-4 text-sm">
-          <AlertTriangle className="size-5 shrink-0 text-st-laranja" />
-          <div><p className="font-semibold">A previsão ainda não é confiável.</p>
-            <ul className="list-disc pl-5">{p.motivosBaixaConfianca.map((m) => <li key={m}>{m}</li>)}</ul>
-            <p className="mt-1 text-muted-foreground">Continue registrando as perdas em "Controle de perdas". Abaixo mostramos apenas o que está em estoque e vencendo (exposição real).</p></div>
-        </div>
-      )}
+      <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">
+        <Store className="size-4" /> {data.loja.nome}
+        {data.loja.consolidado && <span className="font-normal text-muted-foreground">— soma das quatro unidades, sem completar o histórico de uma loja com outra</span>}
+      </p>
+
+      <IndicadorConfiabilidade c={p.confiabilidade} />
+
+      <h2 className="font-display text-xl font-bold text-primary mt-6 mb-1">Exposição real</h2>
+      <p className="text-sm text-muted-foreground mb-3">O que está no estoque agora. Produtos perto de vencer <b>não são perdas</b> — ainda dá tempo de agir.</p>
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-6">
+        <Kpi titulo="Produtos em estoque" valor={p.exposicao.produtos_em_estoque} detalhe={`${p.exposicao.lotes_em_estoque} lote(s)`} />
+        <Kpi titulo="Próximos do vencimento" valor={p.exposicao.lotes_proximos} tom="alerta" detalhe="lotes em até 30 dias" />
+        <Kpi titulo="Unidades em risco" valor={num(p.exposicao.unidades_risco)} tom="alerta" detalhe="até 30 dias + vencidos" />
+        <Kpi titulo="Valor em risco" valor={brl(p.exposicao.valor_risco)} tom="alerta" detalhe={p.produtosSemCusto ? `${p.produtosSemCusto} produto(s) sem custo` : "produtos com custo"} />
+        <Kpi titulo="Atenção imediata" valor={p.exposicao.atencao_imediata} tom="vencido" detalhe="vencem em até 7 dias" />
+        <Kpi titulo="Vencidos ainda no estoque" valor={p.vencidosEmEstoque.lotes} tom="vencido" detalhe={`${num(p.vencidosEmEstoque.quantidade)} un. — registre a baixa`} />
+      </div>
       {p.produtosSemCusto > 0 && (
-        <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground"><Info className="size-4" /> {p.produtosSemCusto} produto(s) com vencimento próximo não têm custo unitário cadastrado; seus valores em R$ não entram nos cálculos.</p>
+        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><Info className="size-4" /> Cadastre o custo unitário desses produtos para ver o valor em R$.</p>
       )}
 
-      <h2 className="font-display text-xl font-bold text-primary mb-2">Perdas confirmadas</h2>
+      <h2 className="font-display text-xl font-bold text-primary mt-6 mb-2">Previsão de perdas — histórico confirmado</h2>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <Kpi titulo="Registros de perda" valor={p.totais.registros} />
         <Kpi titulo="Quantidade perdida" valor={num(p.totais.quantidade)} tom="vencido" />
@@ -98,10 +109,12 @@ function Pagina() {
         </Painel>
       </div>
 
-      <h2 className="font-display text-xl font-bold text-primary mt-6 mb-1 flex items-center gap-2"><Sparkles className="size-5" /> Estimativas</h2>
+      <h2 className="font-display text-xl font-bold text-primary mt-6 mb-1 flex items-center gap-2"><Sparkles className="size-5" /> Estimativa de perdas futuras <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-bold ${NIVEL_COR[p.confiabilidade.nivel]}`}>{NIVEL_LABEL[p.confiabilidade.nivel]}</span></h2>
       <p className="text-sm text-muted-foreground mb-3">
         <b>Exposição</b> = o que está em estoque e vence no período (dado real). <b>Estimativa</b> = exposição × taxa histórica de perda
-        {p.taxa != null ? ` (${num(p.taxa * 100)}% do que venceu nos últimos 90 dias virou perda)` : " – indisponível sem histórico"}.
+        {p.taxa != null ? ` (${num(p.taxa * 100)}% do que venceu nos últimos 90 dias virou perda)` : " – disponível a partir do nível experimental"}.
+        {p.confiabilidade.nivel === 2 && <span className="font-semibold"> Resultado experimental: use como indicação, não como certeza.</span>}
+        {" "}Período analisado: perdas de todo o histórico, taxa dos últimos 90 dias.
         {p.vencidosEmEstoque.lotes > 0 && <span className="text-alerta font-semibold"> Atenção: {p.vencidosEmEstoque.lotes} lote(s) já vencido(s) ainda em estoque ({num(p.vencidosEmEstoque.quantidade)} un.).</span>}
       </p>
       <div className="grid gap-3 sm:grid-cols-3">
