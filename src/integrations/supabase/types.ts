@@ -92,7 +92,7 @@ export type Database = {
           quantidade?: number | null
           setor_id?: string | null
           setor_nome?: string | null
-          store_id: string
+          store_id?: string
         }
         Update: {
           created_at?: string
@@ -167,7 +167,7 @@ export type Database = {
           quantidade?: number | null
           setor_id?: string | null
           setor_nome?: string | null
-          store_id: string
+          store_id?: string
           user_id?: string | null
           user_nome: string
         }
@@ -217,7 +217,7 @@ export type Database = {
           created_at?: string
           detalhes?: string | null
           id?: string
-          store_id: string
+          store_id?: string
           user_id?: string | null
           user_nome?: string
         }
@@ -269,7 +269,7 @@ export type Database = {
           id?: string
           largura?: number | null
           storage_path: string
-          store_id: string
+          store_id?: string
           tamanho_bytes?: number | null
           user_id?: string
         }
@@ -342,7 +342,7 @@ export type Database = {
           setor_nome?: string
           solicitada_por?: string | null
           status?: string
-          store_id: string
+          store_id?: string
           updated_at?: string
           user_id: string
           user_nome?: string
@@ -510,7 +510,7 @@ export type Database = {
           produto_id: string
           quantidade: number
           quantidade_inicial?: number
-          store_id: string
+          store_id?: string
           updated_at?: string
           updated_by?: string | null
         }
@@ -585,7 +585,7 @@ export type Database = {
           id?: string
           lida?: boolean
           mensagem: string
-          store_id: string
+          store_id?: string
           titulo: string
           user_id: string
         }
@@ -646,7 +646,7 @@ export type Database = {
           nome: string
           observacoes?: string | null
           setor_id: string
-          store_id: string
+          store_id?: string
           unidade_medida?: string
           updated_at?: string
           updated_by?: string | null
@@ -801,7 +801,7 @@ export type Database = {
           quantidade: number
           setor_id?: string | null
           setor_nome?: string | null
-          store_id: string
+          store_id?: string
           user_id?: string | null
           user_nome?: string
           valor_total?: number | null
@@ -964,7 +964,7 @@ export type Database = {
           responsavel_id?: string | null
           responsavel_nome: string
           status?: string
-          store_id: string
+          store_id?: string
           telefone: string
           user_id?: string
         }
@@ -1067,7 +1067,7 @@ export type Database = {
           responsavel_nome?: string | null
           sent_at?: string | null
           status?: string
-          store_id: string
+          store_id?: string
           telefone: string
           tentativas?: number
           tipo?: string
@@ -1158,7 +1158,7 @@ export type Database = {
           id?: string
           nome: string
           setor_id?: string | null
-          store_id: string
+          store_id?: string
           telefone: string
           updated_at?: string
         }

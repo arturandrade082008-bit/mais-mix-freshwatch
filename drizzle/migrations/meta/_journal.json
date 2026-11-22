@@ -85,6 +85,27 @@
       "when": 1795362291516,
       "tag": "0011_multiunidade_isolamento",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795362790935,
+      "tag": "0012_store_id_padrao",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795362808629,
+      "tag": "0013_grant_minha_loja_service",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795362910061,
+      "tag": "0014_corrige_trigger_loja",
+      "breakpoints": true
     }
   ]
 }

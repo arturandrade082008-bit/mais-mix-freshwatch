@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/central")({
   component: Central,
 });
 
-export interface ResumoLoja {
+interface ResumoLoja {
   id: string; nome: string; ordem: number;
   prev_exp_perdas: number; prev_exp_meses: number; prev_conf_perdas: number; prev_conf_meses: number; prev_conf_lotes_vencidos: number;
   produtos: number; lotes: number; lotes_ativos: number; proximos: number; vencidos: number;

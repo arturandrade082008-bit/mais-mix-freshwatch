@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.minha_loja(), public.is_owner(), public.pode_acessar_loja(uuid), public._acesso_negado(text,text,text,uuid) TO service_role;

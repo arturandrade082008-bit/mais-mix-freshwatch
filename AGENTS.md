@@ -40,3 +40,7 @@ use the editor.
 - Conference status changes go only through SECURITY DEFINER RPCs (iniciar/finalizar/revisar/solicitar/comentar_conferencia) that also write conferencia_eventos and in-app notices, so history and permissions cannot be bypassed from the client.
 - Conference photos live in the private `conferencias` bucket under `<user_id>/<conferencia_id>/`; finalizing requires rows joined to real storage objects, so a conference is proven only by stored photos.
 - Loss forecasts are computed deterministically in src/lib/previsao.ts from real rows; AI only writes recommendations from that JSON, so numbers stay auditable.
+- Every store-owned table carries a NOT NULL store_id set by the a_definir_loja trigger (derived from parent row or minha_loja()) and RLS gated by pode_acessar_loja(); never trust a client-sent store_id, so isolation holds against direct API calls.
+- The owner switches stores via selecionar_loja() (profiles.loja_atual_id, null = all); existing pages stay store-scoped through RLS, and cross-store totals come only from the owner-only central_resumo() RPC.
+- Lot entries go through registrar_entrada() (ON CONFLICT on store_id+produto_id+data_validade) so equal expiries sum atomically and different expiries stay separate lots.
+- Forecast reliability levels come from nivelConfiabilidade() in src/lib/previsao.ts with per-store criteria in lojas.prev_*; estimates only appear from level 2.
