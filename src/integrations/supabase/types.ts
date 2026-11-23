@@ -439,6 +439,150 @@ export type Database = {
         }
         Relationships: []
       }
+      importacao_itens: {
+        Row: {
+          codigo_lote: string | null
+          created_at: string
+          data_validade: string | null
+          ean: string | null
+          id: string
+          importacao_id: string
+          lote_id: string | null
+          marca: string | null
+          mensagem: string | null
+          produto_id: string | null
+          produto_nome: string | null
+          quantidade: number | null
+          status: string
+          store_id: string
+        }
+        Insert: {
+          codigo_lote?: string | null
+          created_at?: string
+          data_validade?: string | null
+          ean?: string | null
+          id?: string
+          importacao_id: string
+          lote_id?: string | null
+          marca?: string | null
+          mensagem?: string | null
+          produto_id?: string | null
+          produto_nome?: string | null
+          quantidade?: number | null
+          status: string
+          store_id: string
+        }
+        Update: {
+          codigo_lote?: string | null
+          created_at?: string
+          data_validade?: string | null
+          ean?: string | null
+          id?: string
+          importacao_id?: string
+          lote_id?: string | null
+          marca?: string | null
+          mensagem?: string | null
+          produto_id?: string | null
+          produto_nome?: string | null
+          quantidade?: number | null
+          status?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "importacao_itens_importacao_id_fkey"
+            columns: ["importacao_id"]
+            isOneToOne: false
+            referencedRelation: "importacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "importacao_itens_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "importacao_itens_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "v_lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "importacao_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "importacao_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "v_produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "importacao_itens_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      importacoes: {
+        Row: {
+          created_at: string
+          erros: number
+          id: string
+          ignorados: number
+          importados: number
+          produtos_novos: number
+          store_id: string
+          texto_original: string | null
+          total_linhas: number
+          user_id: string | null
+          user_nome: string
+        }
+        Insert: {
+          created_at?: string
+          erros?: number
+          id?: string
+          ignorados?: number
+          importados?: number
+          produtos_novos?: number
+          store_id: string
+          texto_original?: string | null
+          total_linhas?: number
+          user_id?: string | null
+          user_nome: string
+        }
+        Update: {
+          created_at?: string
+          erros?: number
+          id?: string
+          ignorados?: number
+          importados?: number
+          produtos_novos?: number
+          store_id?: string
+          texto_original?: string | null
+          total_linhas?: number
+          user_id?: string | null
+          user_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "importacoes_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lojas: {
         Row: {
           ativa: boolean
@@ -1400,6 +1544,10 @@ export type Database = {
         Returns: boolean
       }
       hoje_sp: { Args: never; Returns: string }
+      importar_produtos: {
+        Args: { p_forcar?: boolean; p_itens: Json; p_texto?: string }
+        Returns: Json
+      }
       iniciar_conferencia: {
         Args: { p_pendente?: string; p_setor: string }
         Returns: string

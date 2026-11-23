@@ -106,6 +106,20 @@
       "when": 1795362910061,
       "tag": "0014_corrige_trigger_loja",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795436942983,
+      "tag": "0015_importacao_em_massa",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795437055424,
+      "tag": "0016_importacao_contagem_novos",
+      "breakpoints": true
     }
   ]
 }
