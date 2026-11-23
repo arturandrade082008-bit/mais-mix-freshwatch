@@ -91,7 +91,7 @@ function lerLivre(original: string, marcas: string[]): LinhaImport & { dataInval
 
   const mVal = s.match(/\b(?:val(?:idade)?|venc(?:imento)?|vence(?:\s+em)?)\s*[:.-]?\s*/i);
   const d = lerData(mVal ? s.slice(s.indexOf(mVal[0])) : s);
-  if (d.trecho) { tirar(d.trecho); if (d.iso) r.validade = d.iso; else r.dataInvalida = d.invalida; }
+  if (d.trecho) { tirar(d.trecho); if (d.iso) r.validade = d.iso; else if (d.invalida) r.dataInvalida = d.invalida; }
   if (mVal) tirar(mVal[0]);
 
   const mEan = s.match(/\b(?:ean|c[óo]d(?:igo)?(?:\s+de\s+barras)?|gtin)?\s*[:.-]?\s*(\d{8,14})\b/i);
