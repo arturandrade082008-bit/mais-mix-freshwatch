@@ -548,6 +548,8 @@ export type Database = {
           id: string
           ignorados: number
           importados: number
+          lotes_atualizados: number
+          lotes_novos: number
           produtos_novos: number
           store_id: string
           texto_original: string | null
@@ -562,6 +564,8 @@ export type Database = {
           id?: string
           ignorados?: number
           importados?: number
+          lotes_atualizados?: number
+          lotes_novos?: number
           produtos_novos?: number
           store_id: string
           texto_original?: string | null
@@ -575,6 +579,8 @@ export type Database = {
           id?: string
           ignorados?: number
           importados?: number
+          lotes_atualizados?: number
+          lotes_novos?: number
           produtos_novos?: number
           store_id?: string
           texto_original?: string | null
@@ -1568,10 +1574,20 @@ export type Database = {
         Returns: boolean
       }
       hoje_sp: { Args: Record<PropertyKey, never>; Returns: string }
-      importar_produtos: {
-        Args: { p_forcar?: boolean; p_itens: Json; p_texto?: string }
-        Returns: Json
-      }
+      importar_produtos:
+        | {
+            Args: { p_forcar?: boolean; p_itens: Json; p_texto?: string }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_forcar?: boolean
+              p_importacao_id?: string
+              p_itens: Json
+              p_texto?: string
+            }
+            Returns: Json
+          }
       iniciar_conferencia: {
         Args: { p_pendente?: string; p_setor: string }
         Returns: string

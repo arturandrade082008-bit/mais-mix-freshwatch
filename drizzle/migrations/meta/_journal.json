@@ -120,6 +120,20 @@
       "when": 1795437055424,
       "tag": "0016_importacao_contagem_novos",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796155531559,
+      "tag": "0017_importacao_lotes_blocos",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796155566892,
+      "tag": "0018_importacao_delegar_assinatura",
+      "breakpoints": true
     }
   ]
 }

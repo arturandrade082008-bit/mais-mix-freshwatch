@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analisar, eanValido, lerData, lerTexto } from "./importacao";
+import { analisar, criarLinhaVazia, eanValido, lerData, lerTexto, resumoImportacao } from "./importacao";
 
 const HOJE = "2026-11-23";
 
@@ -56,5 +56,51 @@ describe("conferência", () => {
   it("produto já cadastrado não exige setor/categoria", () => {
     const r = analisar([{ ...base, id: "1", validade: "2026-12-01", setor_id: "", categoria: "" }], [{ ean: base.ean, nome: "A", marca: "B" }], HOJE);
     expect(r.get("1")!.pronto).toBe(true);
+    expect(r.get("1")!.cor).toBe("verde");
+  });
+  it("lê lista tabular sem cabeçalho (tabulação, ponto e vírgula, vírgula)", () => {
+    const texto = [
+      "7891000315507\tLeite Integral\t20/12/2026\t15\tLote L01",
+      "7891000315507;Leite Integral;25/12/2026;8",
+      "Biscoito Cream Cracker, 7896004000015, 10/01/2027, 24",
+    ].join("\n");
+    const { linhas } = lerTexto(texto);
+    expect(linhas).toHaveLength(3);
+    expect(linhas[0]).toMatchObject({ ean: "7891000315507", nome: "Leite Integral", validade: "2026-12-20", quantidade: "15", codigo_lote: "L01" });
+    expect(linhas[1]).toMatchObject({ ean: "7891000315507", validade: "2026-12-25", quantidade: "8" });
+    expect(linhas[2]).toMatchObject({ ean: "7896004000015", nome: "Biscoito Cream Cracker", validade: "2027-01-10", quantidade: "24" });
+  });
+  it("sinaliza ambiguidade sem inventar quando há vários números soltos", () => {
+    const { linhas } = lerTexto("Produto X;7891000315507;20/12/2026;10;25");
+    expect(linhas[0]!.quantidade).toBe("");
+    expect(linhas[0]!.ambigua).toBe(true);
+  });
+  it("calcula resumo pré-salvamento corretamente (novos, lotes novos, lotes atualizados e erros)", () => {
+    const linhas = [
+      { ...base, id: "1", ean: "7891000315507", validade: "2026-12-20", quantidade: "10" }, // produto existente + lote existente -> atualiza
+      { ...base, id: "2", ean: "7891000315507", validade: "2026-12-25", quantidade: "12" }, // produto existente + lote novo
+      { ...base, id: "3", ean: "7896004000015", validade: "2027-01-10", quantidade: "5" },  // produto novo + lote novo
+      { ...base, id: "4", ean: "7896004000015", validade: "2027-01-10", quantidade: "7" },  // mesmo produto novo + mesma validade -> atualiza
+      { ...criarLinhaVazia(), id: "5", nome: "Incompleto" },                                 // erro
+    ];
+    const existentes = [{ ean: "7891000315507", nome: "A", marca: "B" }];
+    const lotesAtivos = [{ ean: "7891000315507", data_validade: "2026-12-20" }];
+    const an = analisar(linhas, existentes, HOJE);
+    const res = resumoImportacao(linhas, an, existentes, lotesAtivos);
+    expect(res).toMatchObject({
+      totalLinhas: 5,
+      produtosNovos: 1,
+      lotesNovos: 2,
+      lotesAtualizados: 2,
+      quantidadeTotal: 34,
+      comErro: 1,
+      validas: 4,
+    });
+  });
+  it("processa lista grande com 350 linhas rapidamente", () => {
+    const texto = Array.from({ length: 350 }, (_, i) => `7891000315507\tProduto ${i}\t20/12/2026\t${(i % 20) + 1}`).join("\n");
+    const { linhas } = lerTexto(texto);
+    expect(linhas).toHaveLength(350);
+    expect(linhas[349]!.quantidade).toBe("10");
   });
 });

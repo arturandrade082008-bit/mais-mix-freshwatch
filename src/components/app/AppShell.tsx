@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import {
-  AlertTriangle, BarChart3, Bell, CalendarClock, ClipboardList, History, Home, LogOut, MessageCircle,
+  AlertTriangle, BarChart3, Bell, CalendarClock, ClipboardList, ClipboardPaste, History, Home, LogOut, MessageCircle,
   Package, PackagePlus, Settings, Trash2, Users, Camera, ShieldCheck, Sparkles, Store, LayoutDashboard,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +24,7 @@ const ITENS: Item[] = [
   { to: "/central", label: "Central de Controle", icon: LayoutDashboard, owner: true },
   { to: "/painel", label: "Início", icon: Home },
   { to: "/cadastrar", label: "Cadastrar produto", icon: PackagePlus },
+  { to: "/importar", label: "Cadastro Inteligente", icon: ClipboardPaste },
   { to: "/produtos", label: "Produtos cadastrados", icon: Package },
   { to: "/proximos", label: "Próximos do vencimento", icon: CalendarClock },
   { to: "/vencidos", label: "Produtos vencidos", icon: AlertTriangle },
