@@ -15,7 +15,7 @@ export const carregarMonitoramento = createServerFn({ method: 'GET' }).middlewar
   setResponseHeader('Cache-Control','private, no-store');
   const { data: autorizado, error: authError } = await context.supabase.rpc('owner_monitoramento_autorizado');
   if (authError || !autorizado) throw new Error('Somente o OWNER com dois fatores pode consultar o monitoramento.');
-  const { data: resumo, error } = await context.supabase.rpc('monitoramento_resumo', { p_busca: data.busca, p_inicio: data.inicio ?? undefined, p_fim: data.fim ?? undefined, p_pagina: data.pagina });
+  const { data: resumo, error } = await context.supabase.rpc('monitoramento_resumo', { p_busca: data.busca, ...(data.inicio ? { p_inicio: data.inicio } : {}), ...(data.fim ? { p_fim: data.fim } : {}), p_pagina: data.pagina });
   if (error) throw new Error('Não foi possível carregar os indicadores.');
   let eventos = context.supabase.from('acesso_eventos').select('*',{ count: 'exact' }).order('created_at',{ascending:false}).order('id',{ascending:false}).range(data.pagina*25,data.pagina*25+24);
   if(data.usuario) eventos=eventos.eq('user_id',data.usuario);

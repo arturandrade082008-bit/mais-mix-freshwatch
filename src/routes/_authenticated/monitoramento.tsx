@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 const autorizacao=queryOptions({queryKey:['owner-autorizacao'],queryFn:()=>statusOwner(),staleTime:0});
-interface Filtros{busca?:string;inicio?:string;fim?:string;pagina?:number;usuario?:string}
+interface Filtros{busca?:string;inicio?:string;fim?:string;pagina?:number;usuario?:string|undefined}
 export const Route=createFileRoute('/_authenticated/monitoramento')({head:()=>paginaHead('Monitoramento de Usuários','Histórico real de acessos e sessões, exclusivo do OWNER com dois fatores.'),validateSearch:(s:Record<string,unknown>):Filtros=>({...(typeof s['busca']==='string'?{busca:s['busca']}:{}),...(typeof s['inicio']==='string'?{inicio:s['inicio']}:{}),...(typeof s['fim']==='string'?{fim:s['fim']}:{}),...(typeof s['pagina']==='number'?{pagina:s['pagina']}:{}),...(typeof s['usuario']==='string'?{usuario:s['usuario']}:{})}),loader:({context})=>context.queryClient.ensureQueryData(autorizacao),errorComponent:()=> <p role="alert">Não foi possível verificar sua autorização. Reabra esta página.</p>,notFoundComponent:()=> <p>Monitoramento não encontrado.</p>,component:Pagina});
 function Pagina(){const {data}=useSuspenseQuery(autorizacao);if(!data.owner)return <SemPermissao/>;return <><PageHeader titulo="Monitoramento de Usuários" descricao="Histórico real e protegido · Horários de São Paulo"/>{data.confirmado?<Monitoramento/>:<OwnerMfa/>}</>;}
 function instante(s:string|undefined){return s&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s)&&!Number.isNaN(Date.parse(`${s}:00-03:00`))?new Date(`${s}:00-03:00`).toISOString():null;}
