@@ -14,6 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
+      acesso_eventos: {
+        Row: {
+          created_at: string
+          dispositivo: string | null
+          evento: string
+          id: string
+          identificacao: string
+          navegador: string | null
+          recurso: string | null
+          referencia: string | null
+          session_id: string | null
+          sistema: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dispositivo?: string | null
+          evento: string
+          id?: string
+          identificacao?: string
+          navegador?: string | null
+          recurso?: string | null
+          referencia?: string | null
+          session_id?: string | null
+          sistema?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          dispositivo?: string | null
+          evento?: string
+          id?: string
+          identificacao?: string
+          navegador?: string | null
+          recurso?: string | null
+          referencia?: string | null
+          session_id?: string | null
+          sistema?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      acesso_sessoes: {
+        Row: {
+          dispositivo: string | null
+          entrada_em: string
+          expira_em: string
+          id: string
+          motivo_saida: string | null
+          navegador: string | null
+          saida_em: string | null
+          sistema: string | null
+          ultima_presenca: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dispositivo?: string | null
+          entrada_em?: string
+          expira_em: string
+          id: string
+          motivo_saida?: string | null
+          navegador?: string | null
+          saida_em?: string | null
+          sistema?: string | null
+          ultima_presenca?: string
+          user_id: string
+        }
+        Update: {
+          dispositivo?: string | null
+          entrada_em?: string
+          expira_em?: string
+          id?: string
+          motivo_saida?: string | null
+          navegador?: string | null
+          saida_em?: string | null
+          sistema?: string | null
+          ultima_presenca?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       acessos_negados: {
         Row: {
           acao: string
@@ -1595,7 +1678,24 @@ export type Database = {
       is_active_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_gestor: { Args: { _user_id: string }; Returns: boolean }
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      manter_monitoramento: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       minha_loja: { Args: Record<PropertyKey, never>; Returns: string }
+      monitoramento_resumo: {
+        Args: {
+          p_busca?: string
+          p_fim?: string
+          p_inicio?: string
+          p_pagina?: number
+        }
+        Returns: Json
+      }
+      owner_monitoramento_autorizado: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       pode_acessar_loja: { Args: { p_loja: string }; Returns: boolean }
       pode_editar_lote: { Args: { _created_by: string }; Returns: boolean }
       registrar_entrada: {
@@ -1608,6 +1708,15 @@ export type Database = {
           p_validade: string
         }
         Returns: Json
+      }
+      registrar_presenca: {
+        Args: {
+          p_dispositivo: string
+          p_navegador: string
+          p_sair?: boolean
+          p_sistema: string
+        }
+        Returns: undefined
       }
       revisar_conferencia: {
         Args: { p_decisao: string; p_id: string; p_obs: string }

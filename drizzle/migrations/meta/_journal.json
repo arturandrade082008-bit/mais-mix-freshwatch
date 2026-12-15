@@ -134,6 +134,20 @@
       "when": 1796155566892,
       "tag": "0018_importacao_delegar_assinatura",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797342125959,
+      "tag": "0019_owner_monitoramento",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797342157414,
+      "tag": "0020_owner_resumo_acessos",
+      "breakpoints": true
     }
   ]
 }

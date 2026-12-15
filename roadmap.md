@@ -23,3 +23,5 @@
 - [x] Previsão de Perdas IA (perdas confirmadas × estimativas, aviso de baixa confiança, recomendações).
 - [x] Auditoria de conferências (aprovar, pedir correção, solicitar nova, observações, histórico, avisos internos).
 - [ ] Cadastrar o custo unitário dos produtos para a previsão mostrar valores em R$ — depende do mercado.
+- [ ] Painel do Owner: monitoramento real, sessões/eventos, auditoria, MFA e testes de acesso.
+- [ ] Aplicar retenção de 180 dias aos registros de monitoramento, conforme escolha do proprietário.
