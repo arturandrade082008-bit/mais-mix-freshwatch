@@ -1,5 +1,9 @@
 # Roadmap – Mais Mix Controle de Validades
 
+- [ ] Automação WhatsApp OWNER: pendências com resolução, cobranças, escalonamento, fila para grupo e painel com filtros.
+- [ ] Conexão real com o grupo de reposição existente: o usuário já possui um provedor; aguarda o nome do serviço, credenciais, seleção do grupo e teste aceito pelo provedor.
+- [ ] Validar callbacks, entrega, desconexão e envio real após publicação; não ativar a automação antes disso.
+
 - [ ] Aprimorar cadastro inteligente e câmera, criação atômica de produto/lote, filtros, relatórios por lote e etapa de 1 dia; validar com dados reais sem alterar os cadastros existentes.
 
 - [x] Reformular envio manual por wa.me, seleção de responsável, teste de abertura e histórico persistente sem confirmação fictícia de envio; validado com sessão real, sem enviar mensagem.

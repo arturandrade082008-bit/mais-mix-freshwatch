@@ -68,6 +68,35 @@ export function montarMensagem(d: DadosAlerta): string {
   ].join("\n");
 }
 
+export interface DadosGrupoAlerta extends DadosAlerta {
+  loja: string;
+  lote: string | null;
+  abertaHa: string;
+  tipo: "inicial" | "cobranca" | "escalacao" | "teste";
+}
+
+/** Texto da automação para o grupo; valores ausentes são sinalizados, nunca inventados. */
+export function montarMensagemGrupo(d: DadosGrupoAlerta): string {
+  const titulo = d.tipo === "cobranca" ? "🔁 COBRANÇA DE VALIDADE — MAIS MIX" : d.tipo === "escalacao" ? "🚨 PENDÊNCIA ESCALADA — MAIS MIX" : "🚨 ALERTA DE VALIDADE — MAIS MIX";
+  return [
+    titulo,
+    "",
+    `🏪 Unidade: ${limpo(d.loja)}`,
+    `📦 Produto: ${limpo(d.produto)}`,
+    `🏬 Setor: ${limpo(d.setor)}`,
+    `🔢 Quantidade: ${qtdTexto(d)}`,
+    `📋 Lote: ${d.lote?.trim() || "Não informado"}`,
+    `📅 Validade: ${formatarData(d.validade)}`,
+    `👤 Responsável: ${limpo(d.responsavelCadastro)}`,
+    `⏱️ Pendência aberta há: ${d.abertaHa}`,
+    "",
+    "⚠️ AÇÃO NECESSÁRIA:",
+    "Verificar o produto e registrar a providência tomada.",
+    "",
+    "🤖 Mensagem automática do Sistema Mais Mix.",
+  ].join("\n");
+}
+
 /**
  * Normaliza um número brasileiro (com DDD) para o formato internacional só com dígitos.
  * Retorna null se inválido.

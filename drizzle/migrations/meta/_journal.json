@@ -148,6 +148,20 @@
       "when": 1797342157414,
       "tag": "0020_owner_resumo_acessos",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797441899265,
+      "tag": "0021_automacao_grupo_pendencias",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797441951256,
+      "tag": "0022_automacao_consultas_e_teste",
+      "breakpoints": true
     }
   ]
 }

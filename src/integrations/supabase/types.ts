@@ -149,6 +149,102 @@ export type Database = {
           },
         ]
       }
+      alerta_pendencias: {
+        Row: {
+          acao_resolucao: string | null
+          alerta_id: string
+          cobrancas: number
+          created_at: string
+          escalada_em: string | null
+          id: string
+          observacoes: string | null
+          proxima_cobranca_em: string | null
+          resolvida_em: string | null
+          resolvido_por: string | null
+          resolvido_por_nome: string | null
+          responsavel_id: string | null
+          responsavel_nome: string
+          retirado: boolean | null
+          status: string
+          store_id: string
+          transferido: boolean | null
+          ultima_cobranca_em: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao_resolucao?: string | null
+          alerta_id: string
+          cobrancas?: number
+          created_at?: string
+          escalada_em?: string | null
+          id?: string
+          observacoes?: string | null
+          proxima_cobranca_em?: string | null
+          resolvida_em?: string | null
+          resolvido_por?: string | null
+          resolvido_por_nome?: string | null
+          responsavel_id?: string | null
+          responsavel_nome?: string
+          retirado?: boolean | null
+          status?: string
+          store_id: string
+          transferido?: boolean | null
+          ultima_cobranca_em?: string | null
+          updated_at?: string
+        }
+        Update: {
+          acao_resolucao?: string | null
+          alerta_id?: string
+          cobrancas?: number
+          created_at?: string
+          escalada_em?: string | null
+          id?: string
+          observacoes?: string | null
+          proxima_cobranca_em?: string | null
+          resolvida_em?: string | null
+          resolvido_por?: string | null
+          resolvido_por_nome?: string | null
+          responsavel_id?: string | null
+          responsavel_nome?: string
+          retirado?: boolean | null
+          status?: string
+          store_id?: string
+          transferido?: boolean | null
+          ultima_cobranca_em?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerta_pendencias_alerta_id_fkey"
+            columns: ["alerta_id"]
+            isOneToOne: true
+            referencedRelation: "alertas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerta_pendencias_resolvido_por_fkey"
+            columns: ["resolvido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerta_pendencias_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerta_pendencias_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alertas: {
         Row: {
           created_at: string
@@ -492,40 +588,73 @@ export type Database = {
       configuracoes: {
         Row: {
           alertar_vencidos: boolean
+          cobranca_intervalo_horas: number
+          escalacao_horas: number
           etapas_alerta: number[]
           funcionario_edita_lotes: boolean
           id: number
           ultima_verificacao: string | null
           updated_at: string
           whatsapp_ativo: boolean
+          whatsapp_conexao_status: string
+          whatsapp_grupo_ativo: boolean
+          whatsapp_grupo_id: string | null
+          whatsapp_grupo_nome: string | null
+          whatsapp_individual_complementar: boolean
           whatsapp_modo: string
+          whatsapp_provedor: string
           whatsapp_template_idioma: string
           whatsapp_template_nome: string
+          whatsapp_teste_aceito_em: string | null
+          whatsapp_ultima_mensagem_em: string | null
+          whatsapp_ultimo_erro: string | null
         }
         ComputedFields: never
         Insert: {
           alertar_vencidos?: boolean
+          cobranca_intervalo_horas?: number
+          escalacao_horas?: number
           etapas_alerta?: number[]
           funcionario_edita_lotes?: boolean
           id?: number
           ultima_verificacao?: string | null
           updated_at?: string
           whatsapp_ativo?: boolean
+          whatsapp_conexao_status?: string
+          whatsapp_grupo_ativo?: boolean
+          whatsapp_grupo_id?: string | null
+          whatsapp_grupo_nome?: string | null
+          whatsapp_individual_complementar?: boolean
           whatsapp_modo?: string
+          whatsapp_provedor?: string
           whatsapp_template_idioma?: string
           whatsapp_template_nome?: string
+          whatsapp_teste_aceito_em?: string | null
+          whatsapp_ultima_mensagem_em?: string | null
+          whatsapp_ultimo_erro?: string | null
         }
         Update: {
           alertar_vencidos?: boolean
+          cobranca_intervalo_horas?: number
+          escalacao_horas?: number
           etapas_alerta?: number[]
           funcionario_edita_lotes?: boolean
           id?: number
           ultima_verificacao?: string | null
           updated_at?: string
           whatsapp_ativo?: boolean
+          whatsapp_conexao_status?: string
+          whatsapp_grupo_ativo?: boolean
+          whatsapp_grupo_id?: string | null
+          whatsapp_grupo_nome?: string | null
+          whatsapp_individual_complementar?: boolean
           whatsapp_modo?: string
+          whatsapp_provedor?: string
           whatsapp_template_idioma?: string
           whatsapp_template_nome?: string
+          whatsapp_teste_aceito_em?: string | null
+          whatsapp_ultima_mensagem_em?: string | null
+          whatsapp_ultimo_erro?: string | null
         }
         Relationships: []
       }
@@ -857,6 +986,72 @@ export type Database = {
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pendencia_eventos: {
+        Row: {
+          created_at: string
+          dados: NonNullable<Json>
+          descricao: string
+          id: string
+          pendencia_id: string
+          store_id: string
+          tipo: string
+          user_id: string | null
+          user_nome: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dados?: NonNullable<Json>
+          descricao: string
+          id?: string
+          pendencia_id: string
+          store_id: string
+          tipo: string
+          user_id?: string | null
+          user_nome?: string | null
+        }
+        Update: {
+          created_at?: string
+          dados?: NonNullable<Json>
+          descricao?: string
+          id?: string
+          pendencia_id?: string
+          store_id?: string
+          tipo?: string
+          user_id?: string | null
+          user_nome?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pendencia_eventos_pendencia_id_fkey"
+            columns: ["pendencia_id"]
+            isOneToOne: false
+            referencedRelation: "alerta_pendencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pendencia_eventos_pendencia_id_fkey"
+            columns: ["pendencia_id"]
+            isOneToOne: false
+            referencedRelation: "v_automacao_pendencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pendencia_eventos_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pendencia_eventos_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -1274,18 +1469,24 @@ export type Database = {
       whatsapp_envios: {
         Row: {
           alerta_id: string | null
+          chave_dedupe: string | null
           created_at: string
           delivered_at: string | null
+          destino_tipo: string
           enviado_em: string | null
           erro: string | null
           etapa: number | null
           failed_at: string | null
+          grupo_id: string | null
+          grupo_nome: string | null
           id: string
           lote_id: string | null
           mensagem: string | null
           modo: string
           parametros: NonNullable<Json>
+          pendencia_id: string | null
           produto_nome: string | null
+          provedor: string
           proximo_envio_em: string
           read_at: string | null
           responsavel_id: string | null
@@ -1302,18 +1503,24 @@ export type Database = {
         ComputedFields: never
         Insert: {
           alerta_id?: string | null
+          chave_dedupe?: string | null
           created_at?: string
           delivered_at?: string | null
+          destino_tipo?: string
           enviado_em?: string | null
           erro?: string | null
           etapa?: number | null
           failed_at?: string | null
+          grupo_id?: string | null
+          grupo_nome?: string | null
           id?: string
           lote_id?: string | null
           mensagem?: string | null
           modo?: string
           parametros?: NonNullable<Json>
+          pendencia_id?: string | null
           produto_nome?: string | null
+          provedor?: string
           proximo_envio_em?: string
           read_at?: string | null
           responsavel_id?: string | null
@@ -1329,18 +1536,24 @@ export type Database = {
         }
         Update: {
           alerta_id?: string | null
+          chave_dedupe?: string | null
           created_at?: string
           delivered_at?: string | null
+          destino_tipo?: string
           enviado_em?: string | null
           erro?: string | null
           etapa?: number | null
           failed_at?: string | null
+          grupo_id?: string | null
+          grupo_nome?: string | null
           id?: string
           lote_id?: string | null
           mensagem?: string | null
           modo?: string
           parametros?: NonNullable<Json>
+          pendencia_id?: string | null
           produto_nome?: string | null
+          provedor?: string
           proximo_envio_em?: string
           read_at?: string | null
           responsavel_id?: string | null
@@ -1374,6 +1587,20 @@ export type Database = {
             columns: ["lote_id"]
             isOneToOne: false
             referencedRelation: "v_lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_envios_pendencia_fk"
+            columns: ["pendencia_id"]
+            isOneToOne: false
+            referencedRelation: "alerta_pendencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_envios_pendencia_fk"
+            columns: ["pendencia_id"]
+            isOneToOne: false
+            referencedRelation: "v_automacao_pendencias"
             referencedColumns: ["id"]
           },
           {
@@ -1483,6 +1710,177 @@ export type Database = {
       }
     }
     Views: {
+      v_automacao_envios: {
+        Row: {
+          alerta_id: string | null
+          chave_dedupe: string | null
+          created_at: string | null
+          data_validade: string | null
+          delivered_at: string | null
+          destino_tipo: string | null
+          enviado_em: string | null
+          erro: string | null
+          etapa: number | null
+          failed_at: string | null
+          grupo_id: string | null
+          grupo_nome: string | null
+          id: string | null
+          loja_nome: string | null
+          lote_id: string | null
+          mensagem: string | null
+          modo: string | null
+          pendencia_id: string | null
+          produto_nome: string | null
+          provedor: string | null
+          proximo_envio_em: string | null
+          read_at: string | null
+          responsavel_id: string | null
+          responsavel_nome: string | null
+          sent_at: string | null
+          setor_id: string | null
+          setor_nome: string | null
+          status: string | null
+          store_id: string | null
+          telefone: string | null
+          tentativas: number | null
+          tipo: string | null
+          updated_at: string | null
+          wa_message_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_envios_alerta_id_fkey"
+            columns: ["alerta_id"]
+            isOneToOne: false
+            referencedRelation: "alertas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_envios_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_envios_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "v_lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_envios_pendencia_fk"
+            columns: ["pendencia_id"]
+            isOneToOne: false
+            referencedRelation: "alerta_pendencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_envios_pendencia_fk"
+            columns: ["pendencia_id"]
+            isOneToOne: false
+            referencedRelation: "v_automacao_pendencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_envios_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_responsaveis"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_envios_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_automacao_pendencias: {
+        Row: {
+          acao_resolucao: string | null
+          alerta_id: string | null
+          cobrancas: number | null
+          codigo_lote: string | null
+          created_at: string | null
+          data_validade: string | null
+          dias_restantes: number | null
+          ean: string | null
+          escalada_em: string | null
+          etapa: number | null
+          id: string | null
+          loja_nome: string | null
+          lote_id: string | null
+          marca: string | null
+          observacoes: string | null
+          produto_nome: string | null
+          proxima_cobranca_em: string | null
+          quantidade: number | null
+          resolvida_em: string | null
+          resolvido_por: string | null
+          resolvido_por_nome: string | null
+          responsavel_id: string | null
+          responsavel_nome: string | null
+          retirado: boolean | null
+          setor_id: string | null
+          setor_nome: string | null
+          status: string | null
+          store_id: string | null
+          transferido: boolean | null
+          ultima_cobranca_em: string | null
+          unidade_medida: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "alerta_pendencias_alerta_id_fkey"
+            columns: ["alerta_id"]
+            isOneToOne: true
+            referencedRelation: "alertas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerta_pendencias_resolvido_por_fkey"
+            columns: ["resolvido_por"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerta_pendencias_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerta_pendencias_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "lojas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alertas_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "lotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alertas_lote_id_fkey"
+            columns: ["lote_id"]
+            isOneToOne: false
+            referencedRelation: "v_lotes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_lotes: {
         Row: {
           categoria: string | null
@@ -1717,6 +2115,16 @@ export type Database = {
           p_sistema: string
         }
         Returns: undefined
+      }
+      resolver_pendencia: {
+        Args: {
+          p_acao: string
+          p_id: string
+          p_obs: string
+          p_retirado: boolean
+          p_transferido: boolean
+        }
+        Returns: number
       }
       revisar_conferencia: {
         Args: { p_decisao: string; p_id: string; p_obs: string }
