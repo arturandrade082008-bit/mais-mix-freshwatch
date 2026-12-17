@@ -2,6 +2,7 @@ import { createServerFn, createServerOnlyFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { emailDoUsuario, USUARIO_REGEX } from "@/lib/constants";
+import { registrarEvento } from "@/lib/monitoramento.server";
 
 const papelSchema = z.enum(["admin", "gerencia", "funcionario"]);
 
@@ -237,6 +238,7 @@ export const entrarComUsuario = createServerFn({ method: "POST" })
     });
     const { data: s, error } = await pub.auth.signInWithPassword({ email, password: data.senha });
     if (error || !s.session) {
+      try { await registrarEvento("login_falha", null, data.usuario.slice(0, 60)); } catch { /* A falha de auditoria não deve impedir a resposta de autenticação. */ }
       return { ok: false as const, banido: /banned/i.test(error?.message ?? "") };
     }
     return { ok: true as const, access_token: s.session.access_token, refresh_token: s.session.refresh_token };
