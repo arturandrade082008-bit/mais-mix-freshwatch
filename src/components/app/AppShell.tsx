@@ -2,7 +2,6 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useServerFn } from "@tanstack/react-start";
 import {
   AlertTriangle, BarChart3, Bell, CalendarClock, ClipboardList, ClipboardPaste, History, Home, LogOut, MessageCircle,
   Package, PackagePlus, Settings, Trash2, Users, Camera, ShieldCheck, Sparkles, Store, LayoutDashboard,
@@ -17,7 +16,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { registrarPresenca } from "@/lib/monitoramento.functions";
-import { registrarPresenca } from "@/lib/monitoramento.functions";
 import { erroMsg, lojasQuery, meQuery } from "@/lib/dados";
 import { PAPEL_LABEL } from "@/lib/constants";
 import { useRealtimeInvalidate } from "./useRealtime";
@@ -26,7 +24,6 @@ import logo from "@/assets/logo-mais-mix.png";
 type Item = { to: string; label: string; icon: typeof Home; gestor?: boolean; admin?: boolean; owner?: boolean };
 const ITENS: Item[] = [
   { to: "/central", label: "Central de Controle", icon: LayoutDashboard, owner: true },
-  { to: "/monitoramento", label: "Monitoramento de Usuários", icon: ShieldCheck, owner: true },
   { to: "/monitoramento", label: "Monitoramento de Usuários", icon: ShieldCheck, owner: true },
   { to: "/automacao", label: "Automação WhatsApp", icon: MessageCircle, owner: true },
   { to: "/painel", label: "Início", icon: Home },
