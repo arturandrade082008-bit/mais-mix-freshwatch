@@ -162,6 +162,13 @@
       "when": 1797441951256,
       "tag": "0022_automacao_consultas_e_teste",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797472292926,
+      "tag": "0023_monitoramento_presenca_heartbeat",
+      "breakpoints": true
     }
   ]
 }
