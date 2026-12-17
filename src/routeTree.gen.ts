@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAuditoriaRouteImport } from './routes/_authenticated/auditoria'
+import { Route as AuthenticatedAutomacaoRouteImport } from './routes/_authenticated/automacao'
 import { Route as AuthenticatedCadastrarRouteImport } from './routes/_authenticated/cadastrar'
 import { Route as AuthenticatedCentralRouteImport } from './routes/_authenticated/central'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
@@ -34,6 +35,7 @@ import { Route as AuthenticatedConferenciasIndexRouteImport } from './routes/_au
 import { Route as AuthenticatedConferenciasIdRouteImport } from './routes/_authenticated/conferencias.$id'
 import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
 import { Route as AuthenticatedProdutosIdRouteImport } from './routes/_authenticated/produtos.$id'
+import { Route as ApiPublicCronProcessarAutomacaoRouteImport } from './routes/api/public/cron/processar-automacao'
 import { Route as ApiPublicCronVerificarValidadesRouteImport } from './routes/api/public/cron/verificar-validades'
 import { Route as ApiPublicWhatsappMetaRouteImport } from './routes/api/public/whatsapp/meta'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
@@ -60,6 +62,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const AuthenticatedAuditoriaRoute = AuthenticatedAuditoriaRouteImport.update({
   id: '/auditoria',
   path: '/auditoria',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAutomacaoRoute = AuthenticatedAutomacaoRouteImport.update({
+  id: '/automacao',
+  path: '/automacao',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCadastrarRoute = AuthenticatedCadastrarRouteImport.update({
@@ -170,6 +177,12 @@ const AuthenticatedProdutosIdRoute = AuthenticatedProdutosIdRouteImport.update({
   path: '/produtos/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicCronProcessarAutomacaoRoute =
+  ApiPublicCronProcessarAutomacaoRouteImport.update({
+    id: '/api/public/cron/processar-automacao',
+    path: '/api/public/cron/processar-automacao',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCronVerificarValidadesRoute =
   ApiPublicCronVerificarValidadesRouteImport.update({
     id: '/api/public/cron/verificar-validades',
@@ -193,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/auditoria': typeof AuthenticatedAuditoriaRoute
+  '/automacao': typeof AuthenticatedAutomacaoRoute
   '/cadastrar': typeof AuthenticatedCadastrarRoute
   '/central': typeof AuthenticatedCentralRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -213,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/conferencias/': typeof AuthenticatedConferenciasIndexRoute
   '/produtos/': typeof AuthenticatedProdutosIndexRoute
+  '/api/public/cron/processar-automacao': typeof ApiPublicCronProcessarAutomacaoRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -222,6 +237,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/auditoria': typeof AuthenticatedAuditoriaRoute
+  '/automacao': typeof AuthenticatedAutomacaoRoute
   '/cadastrar': typeof AuthenticatedCadastrarRoute
   '/central': typeof AuthenticatedCentralRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -242,6 +258,7 @@ export interface FileRoutesByTo {
   '/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/conferencias': typeof AuthenticatedConferenciasIndexRoute
   '/produtos': typeof AuthenticatedProdutosIndexRoute
+  '/api/public/cron/processar-automacao': typeof ApiPublicCronProcessarAutomacaoRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -253,6 +270,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/auditoria': typeof AuthenticatedAuditoriaRoute
+  '/_authenticated/automacao': typeof AuthenticatedAutomacaoRoute
   '/_authenticated/cadastrar': typeof AuthenticatedCadastrarRoute
   '/_authenticated/central': typeof AuthenticatedCentralRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
@@ -273,6 +291,7 @@ export interface FileRoutesById {
   '/_authenticated/produtos/$id': typeof AuthenticatedProdutosIdRoute
   '/_authenticated/conferencias/': typeof AuthenticatedConferenciasIndexRoute
   '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
+  '/api/public/cron/processar-automacao': typeof ApiPublicCronProcessarAutomacaoRoute
   '/api/public/cron/verificar-validades': typeof ApiPublicCronVerificarValidadesRoute
   '/api/public/whatsapp/meta': typeof ApiPublicWhatsappMetaRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
@@ -284,6 +303,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/auditoria'
+    | '/automacao'
     | '/cadastrar'
     | '/central'
     | '/configuracoes'
@@ -304,6 +324,7 @@ export interface FileRouteTypes {
     | '/produtos/$id'
     | '/conferencias/'
     | '/produtos/'
+    | '/api/public/cron/processar-automacao'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/meta'
     | '/api/public/whatsapp/webhook'
@@ -313,6 +334,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/auditoria'
+    | '/automacao'
     | '/cadastrar'
     | '/central'
     | '/configuracoes'
@@ -333,6 +355,7 @@ export interface FileRouteTypes {
     | '/produtos/$id'
     | '/conferencias'
     | '/produtos'
+    | '/api/public/cron/processar-automacao'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/meta'
     | '/api/public/whatsapp/webhook'
@@ -343,6 +366,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/_authenticated/auditoria'
+    | '/_authenticated/automacao'
     | '/_authenticated/cadastrar'
     | '/_authenticated/central'
     | '/_authenticated/configuracoes'
@@ -363,6 +387,7 @@ export interface FileRouteTypes {
     | '/_authenticated/produtos/$id'
     | '/_authenticated/conferencias/'
     | '/_authenticated/produtos/'
+    | '/api/public/cron/processar-automacao'
     | '/api/public/cron/verificar-validades'
     | '/api/public/whatsapp/meta'
     | '/api/public/whatsapp/webhook'
@@ -373,6 +398,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicCronProcessarAutomacaoRoute: typeof ApiPublicCronProcessarAutomacaoRoute
   ApiPublicCronVerificarValidadesRoute: typeof ApiPublicCronVerificarValidadesRoute
   ApiPublicWhatsappMetaRoute: typeof ApiPublicWhatsappMetaRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
@@ -413,6 +439,13 @@ declare module '@tanstack/react-router' {
       path: '/auditoria'
       fullPath: '/auditoria'
       preLoaderRoute: typeof AuthenticatedAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/automacao': {
+      id: '/_authenticated/automacao'
+      path: '/automacao'
+      fullPath: '/automacao'
+      preLoaderRoute: typeof AuthenticatedAutomacaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/cadastrar': {
@@ -555,6 +588,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProdutosIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/cron/processar-automacao': {
+      id: '/api/public/cron/processar-automacao'
+      path: '/api/public/cron/processar-automacao'
+      fullPath: '/api/public/cron/processar-automacao'
+      preLoaderRoute: typeof ApiPublicCronProcessarAutomacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cron/verificar-validades': {
       id: '/api/public/cron/verificar-validades'
       path: '/api/public/cron/verificar-validades'
@@ -581,6 +621,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditoriaRoute: typeof AuthenticatedAuditoriaRoute
+  AuthenticatedAutomacaoRoute: typeof AuthenticatedAutomacaoRoute
   AuthenticatedCadastrarRoute: typeof AuthenticatedCadastrarRoute
   AuthenticatedCentralRoute: typeof AuthenticatedCentralRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
@@ -605,6 +646,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditoriaRoute: AuthenticatedAuditoriaRoute,
+  AuthenticatedAutomacaoRoute: AuthenticatedAutomacaoRoute,
   AuthenticatedCadastrarRoute: AuthenticatedCadastrarRoute,
   AuthenticatedCentralRoute: AuthenticatedCentralRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
@@ -635,6 +677,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicCronProcessarAutomacaoRoute: ApiPublicCronProcessarAutomacaoRoute,
   ApiPublicCronVerificarValidadesRoute: ApiPublicCronVerificarValidadesRoute,
   ApiPublicWhatsappMetaRoute: ApiPublicWhatsappMetaRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,

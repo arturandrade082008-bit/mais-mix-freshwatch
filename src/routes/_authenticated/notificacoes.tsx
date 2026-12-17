@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { registrosQuery, enviosQuery, aberturasQuery } from "@/lib/gestao";
+import { registrosQuery, enviosQuery, aberturasQuery, pendenciasQuery } from "@/lib/gestao";
 import { meQuery, erroMsg } from "@/lib/dados";
 import { reenviarEnvio } from "@/lib/whatsapp.functions";
 import { paginaHead } from "@/lib/seo";
@@ -13,6 +13,7 @@ import { formatarTelefone } from "@/lib/whatsapp-mensagem";
 import { STATUS_ENVIO_LABEL } from "@/lib/constants";
 import { PageHeader, Vazio } from "@/components/app/ui";
 import { RegistrosTabela } from "@/components/app/RegistrosTabela";
+import { PendenciasLista } from "@/components/app/PendenciasLista";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/notificacoes")({
 function Pagina() {
   const { data: alertas } = useSuspenseQuery(registrosQuery("alertas"));
   const { data: aberturas = [], error: erroAberturas, isPending: carregandoAberturas } = useQuery(aberturasQuery);
+  const { data: pendencias = [] } = useQuery(pendenciasQuery);
   const { data: me } = useQuery(meQuery);
   const { data: envios = [], error } = useQuery({ ...enviosQuery, enabled: !!me?.isGestor });
   const qc = useQueryClient();
@@ -60,11 +62,16 @@ function Pagina() {
       <Tabs defaultValue="alertas">
         <TabsList className="mb-4 flex flex-wrap h-auto justify-start">
           <TabsTrigger value="alertas">Alertas de validade</TabsTrigger>
+          <TabsTrigger value="pendencias">Pendências e resoluções</TabsTrigger>
           <TabsTrigger value="manual">WhatsApp manual</TabsTrigger>
           {me?.isGestor && <TabsTrigger value="envios">Envios WhatsApp</TabsTrigger>}
         </TabsList>
         <TabsContent value="alertas">
           <RegistrosTabela registros={alertas} titulo="Alertas de validade" />
+        </TabsContent>
+        <TabsContent value="pendencias">
+          <p className="mb-4 text-sm text-muted-foreground">Registre a providência para encerrar as cobranças do lote. Abrir ou ler uma mensagem não resolve a pendência.</p>
+          <PendenciasLista pendencias={pendencias} />
         </TabsContent>
         <TabsContent value="manual">
           <p className="mb-4 text-sm text-muted-foreground">Aberturas solicitadas · envio e entrega não confirmados</p>

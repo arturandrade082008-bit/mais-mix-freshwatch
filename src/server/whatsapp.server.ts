@@ -121,6 +121,7 @@ export async function enviarPendentes(admin: Admin, cfg: Cfg, prazo: number, lim
     .from("whatsapp_envios")
     .select("*")
     .eq("status", "pendente")
+    .eq("provedor", "meta")
     .lt("tentativas", MAX_TENTATIVAS)
     .lte("proximo_envio_em", new Date().toISOString())
     .order("created_at")

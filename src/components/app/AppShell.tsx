@@ -22,6 +22,7 @@ import logo from "@/assets/logo-mais-mix.png";
 type Item = { to: string; label: string; icon: typeof Home; gestor?: boolean; admin?: boolean; owner?: boolean };
 const ITENS: Item[] = [
   { to: "/central", label: "Central de Controle", icon: LayoutDashboard, owner: true },
+  { to: "/automacao", label: "Automação WhatsApp", icon: MessageCircle, owner: true },
   { to: "/painel", label: "Início", icon: Home },
   { to: "/cadastrar", label: "Cadastrar produto", icon: PackagePlus },
   { to: "/importar", label: "Cadastro Inteligente", icon: ClipboardPaste },

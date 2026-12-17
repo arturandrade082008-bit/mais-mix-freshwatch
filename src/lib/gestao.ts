@@ -104,6 +104,13 @@ export const registrosQuery = (fonte: Fonte) =>
       }));
     },
   });
+export const pendenciasQuery = queryOptions({
+  queryKey: ["pendencias"],
+  queryFn: () =>
+    buscarTodos<Database["public"]["Views"]["v_automacao_pendencias"]["Row"]>((a, b) =>
+      supabase.from("v_automacao_pendencias").select("*").order("created_at", { ascending: false }).order("id", { ascending: false }).range(a, b),
+    ),
+});
 export const responsaveisQuery = queryOptions({
   queryKey: ["whatsapp-responsaveis"],
   queryFn: async () => {
