@@ -57,7 +57,7 @@ export const carregarAutomacao = createServerFn({ method: "GET" })
       envios = envios.lte("created_at", data.fim);
       pendencias = pendencias.lte("created_at", data.fim);
     }
-    const conta = (table: string, statuses?: string[]) => {
+    const conta = (table: "whatsapp_envios" | "alerta_pendencias", statuses?: string[]) => {
       let q = context.supabase.from(table).select("id", { count: "exact", head: true });
       if (statuses) q = q.in("status", statuses);
       return q;

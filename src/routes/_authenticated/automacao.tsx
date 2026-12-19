@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type Filtros = { tab?: string; busca?: string; setor?: string; funcionario?: string; status?: string; etapa?: number; inicio?: string; fim?: string };
+type Filtros = { tab?: string; busca?: string | undefined; setor?: string; funcionario?: string | undefined; status?: string | undefined; etapa?: number; inicio?: string; fim?: string };
 export const Route = createFileRoute("/_authenticated/automacao")({
   head: () => paginaHead("Automação WhatsApp", "Grupo de reposição, pendências, cobranças e histórico real de notificações."),
   validateSearch: (s: Record<string, unknown>): Filtros => ({
@@ -108,7 +108,7 @@ function Automacao() {
     { titulo: "Setor", valor: (p) => p.setor_nome ?? "" },
     { titulo: "Validade", valor: (p) => formatarData(p.data_validade) },
     { titulo: "Lote", valor: (p) => p.codigo_lote || "Não informado" },
-    { titulo: "Responsável", valor: (p) => p.responsavel_nome },
+    { titulo: "Responsável", valor: (p) => p.responsavel_nome ?? "" },
     { titulo: "Status", valor: (p) => p.status ?? "" },
     { titulo: "Cobranças", valor: (p) => p.cobrancas ?? 0 },
     { titulo: "Resolução", valor: (p) => p.observacoes ?? "" },

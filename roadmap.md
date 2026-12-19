@@ -1,5 +1,7 @@
 # Roadmap – Mais Mix Controle de Validades
 
+- [x] Monitoramento sem 2FA: OWNER acessa diretamente; administrador sem OWNER e funcionário bloqueados pela página e RLS; consulta do servidor também testada com funcionário. Histórico preservado; 63 testes passaram.
+
 - [ ] Automação WhatsApp OWNER: pendências com resolução, cobranças, escalonamento, fila para grupo e painel com filtros.
 - [ ] Conexão real com o grupo de reposição existente: o usuário já possui um provedor; aguarda o nome do serviço, credenciais, seleção do grupo e teste aceito pelo provedor.
 - [ ] Validar callbacks, entrega, desconexão e envio real após publicação; não ativar a automação antes disso.

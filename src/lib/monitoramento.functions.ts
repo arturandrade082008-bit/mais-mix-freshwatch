@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeader, setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { informacoesDispositivo } from './monitoramento';
+import { informacoesDispositivo, acessoOwnerPermitido } from './monitoramento';
 
 export const statusOwner = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   setResponseHeader('Cache-Control','private, no-store');
@@ -14,7 +14,7 @@ const filtro = z.object({ busca: z.string().trim().max(120), inicio: z.string().
 export const carregarMonitoramento = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => filtro.parse(v)).handler(async ({ context, data }) => {
   setResponseHeader('Cache-Control','private, no-store');
   const { data: autorizado, error: authError } = await context.supabase.rpc('owner_monitoramento_autorizado');
-  if (authError || !autorizado) throw new Error('Somente o OWNER com dois fatores pode consultar o monitoramento.');
+  if (authError || !acessoOwnerPermitido(autorizado === true)) throw new Error('Somente o OWNER ativo pode consultar o monitoramento.');
   const { data: resumo, error } = await context.supabase.rpc('monitoramento_resumo', { p_busca: data.busca, ...(data.inicio ? { p_inicio: data.inicio } : {}), ...(data.fim ? { p_fim: data.fim } : {}), p_pagina: data.pagina });
   if (error) throw new Error('Não foi possível carregar os indicadores.');
   let eventos = context.supabase.from('acesso_eventos').select('*',{ count: 'exact' }).order('created_at',{ascending:false}).order('id',{ascending:false}).range(data.pagina*25,data.pagina*25+24);

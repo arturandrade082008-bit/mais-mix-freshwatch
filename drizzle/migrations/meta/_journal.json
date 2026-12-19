@@ -169,6 +169,13 @@
       "when": 1797472292926,
       "tag": "0023_monitoramento_presenca_heartbeat",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797675012514,
+      "tag": "0024_monitoramento_owner_sem_2fa",
+      "breakpoints": true
     }
   ]
 }

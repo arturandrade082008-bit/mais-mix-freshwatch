@@ -3,7 +3,7 @@ export function informacoesDispositivo(ua: string) {
   const navegador = /Edg\//i.test(ua) ? 'Edge' : /Firefox\//i.test(ua) ? 'Firefox' : /Chrome|CriOS/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Não identificado';
   return { sistema, navegador, dispositivo: /Android|iPhone|iPad|Mobile/i.test(ua) ? 'Celular / tablet' : ua ? 'Computador' : 'Não identificado' };
 }
-export function acessoOwnerPermitido(owner: boolean, aal: string | undefined) { return owner && aal === 'aal2'; }
+export function acessoOwnerPermitido(owner: boolean) { return owner === true; }
 export function sessaoOnline(presenca: string, expira: string, saida: string | null, agora = Date.now()) {
   return !saida && Date.parse(expira) > agora && Date.parse(presenca) > agora - 120_000;
 }

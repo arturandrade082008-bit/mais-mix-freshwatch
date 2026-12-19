@@ -44,3 +44,4 @@ use the editor.
 - The owner switches stores via selecionar_loja() (profiles.loja_atual_id, null = all); existing pages stay store-scoped through RLS, and cross-store totals come only from the owner-only central_resumo() RPC.
 - Lot entries go through registrar_entrada() (ON CONFLICT on store_id+produto_id+data_validade) so equal expiries sum atomically and different expiries stay separate lots.
 - Forecast reliability levels come from nivelConfiabilidade() in src/lib/previsao.ts with per-store criteria in lojas.prev_*; estimates only appear from level 2.
+- Monitoring access uses owner_monitoramento_autorizado() backed by active is_owner(), without an AAL requirement; enforce it in server reads and RLS so no other role can read sessions or events.
